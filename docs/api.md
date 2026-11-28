@@ -55,6 +55,10 @@ The agency web app: serves `src/web/app.html` to a signed-in user. The page is `
 
 Serve `login.html` and `signup.html` from `src/web`. A signed-in user is redirected to `/app` instead.
 
+### `GET /report`
+
+The white-label report page: serves `src/web/report.html`. The page reads its data from `GET /api/app/clients/:id/report` or `GET /api/app/reports/:id` and sends the browser to `/login` when those answer `401`, so the HTML itself needs no session. It carries the agency's brand, never Xaeo's.
+
 ### `GET /<path>` for files in `src/web`
 
 Any other `GET` or `HEAD` request outside `/api` is looked up in `src/web`, so `/ui/js/main.js`, `/ds/tokens/colors.css` and `/assets/wordmark-48.webp` are the files at the same path in that folder.
@@ -207,6 +211,7 @@ One client in the shape above, with differences: `questions` is the list `[{ id,
 - `comparison` (`{ matchedPairs, previousOk, currentOk, complete }`) and `changes` (`{ gained, lost }`, each `[{ answerId, engine, question }]`) set the latest scan beside the one before it; `comparison` is `null` on the first scan and `changes` is empty. `comparisonAvailability` says whether that comparison is like for like, and `latestConfiguration` how the latest answers were collected.
 - `failed` and `skipped`: answers in the latest scan that failed, and that came from engines that are not connected (always `0`: both engines are always connected). `latestScanId` is the latest scan's id, or `null`.
 - `topFix` (the first open fix, in the shape of `GET /api/app/clients/:id/fixes`, or `null`), `estimate` (`{ current, total, projected }` or `null`) and `doneMarkers` (`[{ doneAt, title }]`, `doneAt` in milliseconds, one per fix marked done).
+- `reportsList`: the client's saved reports, newest first, `[{ id, type, createdAt }]` with `createdAt` in milliseconds.
 
 Only this route carries the overview fields; the routes that change a client respond with the client without them. `404` for a client in another workspace.
 
@@ -478,6 +483,26 @@ Which fixes have been exported: `{ "handoffs": [{ "fixId": "1", "csv": { "state"
 ### `POST /api/app/clients/:id/handoffs` (signed in)
 
 Records that fixes went into an export. Body: `{ "fixIds": ["1", "2"], "channel": "csv" }`, one to 100 ids as the Fixes view has them. Answers `{ "recorded": 2 }`. Repeated ids count once. `404` when any id is not this client's fix, and then nothing is recorded; `422` for a malformed list.
+
+## Reports
+
+A report is the white-label document an agency gives a client: the fix report (what the engines said, who they recommend instead, the proposed fixes with their code) or the progress report (how the answers changed since the first scan). It is built from the answers of one finished scan. A preview saves nothing; a report is saved when the person confirms they reviewed it and prints it, and from then on it reopens with the numbers of the scan it was saved with. Any member of the workspace can open and save reports. Printing to PDF is the browser's print dialog; there is no PDF route and no email route.
+
+### `GET /api/app/clients/:id/reports` (signed in)
+
+The client's saved reports: `{ "reports": [{ "id": 1, "type": "fix", "createdAt": 1796000000000 }] }`, newest first, `createdAt` in milliseconds. With `?check=1` (and optionally `&type=fix|progress`) it answers whether a report can be built now: `{ "ready": true }`, or `{ "ready": false, "error": "..." }` before the client's first finished scan. `404` for a client in another workspace; `422` for an unknown `type`.
+
+### `POST /api/app/clients/:id/reports` (signed in)
+
+Saves the report the person just reviewed. Body: `{ "type": "fix" | "progress", "answers": false, "estimates": false, "reviewed": true, "reviewedScanId": 3 }`. `answers` adds the full answers as an appendix and `estimates` adds the estimated gains; both default to `false`. `reviewed` must be `true` and `reviewedScanId` the id of the scan the preview showed. Responds `201` with `{ "id" }`. `409` when no scan has finished or a newer one finished since the preview opened (open the preview again and review it again), `404` for a client in another workspace, `422` for a malformed body or `reviewed` not `true`.
+
+### `GET /api/app/clients/:id/report` (signed in)
+
+A preview built from the client's latest finished scan, `?type=fix` (default) or `progress`. The document holds `date` (milliseconds), `client`, `workspace` (the agency's name, colour, website, contact and logo URL), `source` (`scanId`, `clientId`, `sample`, `configuration`, `comparisonAvailability`), `method`, `definitions`, `coverage`, `engines`, `engineNames`, `summary` (`ok`, `mentioned`, `cited`), `grid` (one row per buyer question with a cell per engine, or `null` where no answer came back), `competitors`, `sources`, `fixes` and `estimate` (as in `GET /api/app/clients/:id/fixes`), `answers`, and `progress`. `progress` is `null` until a second scan has finished; then it holds `scans` (`[{ date, ok, mentioned }]`, oldest first), `baseline` and `latest` (`{ date, ok, mentioned, perEngine }`), `matchedPairs` and `done` (`[{ title, doneAt }]`). `409` before the first finished scan, `404` for a client in another workspace, `422` for an unknown `type`.
+
+### `GET /api/app/reports/:id` (signed in)
+
+A saved report, in the same document as the preview but built from the scan it was saved with (and the finished scans up to it), plus `reportType` and `reportOptions` (`{ answers, estimates }`). Fixes show their status now. `404` for a report in another workspace.
 
 ## Workspace settings
 

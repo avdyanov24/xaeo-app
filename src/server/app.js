@@ -14,6 +14,7 @@ import { createClientOverview } from './services/client-overview.js';
 import { createClientService } from './services/client-service.js';
 import { createFixExportService } from './services/fixes/fix-export.js';
 import { createFixService } from './services/fixes/fix-service.js';
+import { createReportService } from './services/report-service.js';
 import { createLifecycleService } from './services/lifecycle-service.js';
 import { createWorkspaceService } from './services/workspace-service.js';
 import { createStatsService } from './services/stats-service.js';
@@ -53,6 +54,7 @@ export function createApp({
   const statsService = createStatsService({ db });
   const fixService = createFixService({ db });
   const clientOverview = createClientOverview({ db, fixService });
+  const reportService = createReportService({ db, fixService });
   const fixExportService = createFixExportService({ db });
   const workspaceService = createWorkspaceService({ db });
   const lifecycleService = createLifecycleService({ db });
@@ -95,6 +97,7 @@ export function createApp({
     answerService,
     fixService,
     fixExportService,
+    reportService,
     workspaceService,
     lifecycleService,
     statsService,

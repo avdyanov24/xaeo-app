@@ -15,6 +15,8 @@ export function registerPageRoutes(router, { staticFiles, sessionHttp }) {
   router.get('/app', (ctx) =>
     signedIn(ctx) ? page('/app.html')(ctx) : sendRedirect(ctx.res, '/login?next=%2Fapp'),
   );
+  // The report page signs itself in: its data request answers 401 and it sends the browser to /login.
+  router.get('/report', page('/report.html'));
   for (const name of ['login', 'signup'])
     router.get(`/${name}`, (ctx) =>
       signedIn(ctx) ? sendRedirect(ctx.res, '/app') : page(`/${name}.html`)(ctx),

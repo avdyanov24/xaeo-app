@@ -8,6 +8,7 @@ import { registerHealthRoutes } from './health.js';
 import { registerLifecycleRoutes } from './lifecycle.js';
 import { registerPageRoutes } from './pages.js';
 import { registerQuestionRoutes } from './questions.js';
+import { registerReportRoutes } from './reports.js';
 import { registerScanRoutes } from './scans.js';
 import { registerWorkspaceRoutes } from './workspace.js';
 import { registerXoRoutes } from './xo.js';
@@ -22,6 +23,7 @@ export function registerRoutes(router, deps) {
   registerEngineRoutes(router, deps);
   registerFixRoutes(router, deps);
   registerQuestionRoutes(router, deps);
+  registerReportRoutes(router, deps);
   registerScanRoutes(router, deps);
   registerXoRoutes(router, deps);
   registerWorkspaceRoutes(router, deps);

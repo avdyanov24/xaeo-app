@@ -40,7 +40,7 @@ export function idParam(params, name = 'id') {
 /** Clients, the archive and the example client. */
 export function registerClientRoutes(
   router,
-  { sessionHttp, clientService, clientOverview, scanRunner, db },
+  { sessionHttp, clientService, clientOverview, reportService, scanRunner, db },
 ) {
   const route = (handler) =>
     sessionHttp.requireUser((ctx) => handler(ctx, ctx.session.workspace.id));
@@ -77,9 +77,13 @@ export function registerClientRoutes(
 
   router.get(
     '/api/app/clients/:id',
-    route((ctx, workspaceId) =>
-      clientOverview.extend(workspaceId, clientService.get(workspaceId, idParam(ctx.params))),
-    ),
+    route((ctx, workspaceId) => {
+      const id = idParam(ctx.params);
+      return {
+        ...clientOverview.extend(workspaceId, clientService.get(workspaceId, id)),
+        reportsList: reportService.list(workspaceId, id),
+      };
+    }),
   );
 
   // The web app saves edits with POST, so both verbs are accepted.
