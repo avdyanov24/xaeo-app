@@ -100,6 +100,27 @@ export function scanContextText(configuration) {
   };
 }
 
+// Always shown, whatever the saved setup says: each question gets one answer per engine, so a small change between
+// scans can be chance.
+export const ONE_SAMPLE =
+  'Each question is asked once per engine, so every result comes from a single sample. A change from one week to the next can be noise, not a real shift.';
+
+// The client-facing version of the setup, for the printed report: what the reader needs, none of the internals.
+export function clientScanContext(configuration) {
+  const snapshot = configuration?.state === 'recorded' ? configuration.snapshot : null;
+  const rows = [['Answers', SOURCE_NAMES[configuration?.source] || SOURCE_NAMES.unknown]];
+  const questions = Array.isArray(snapshot?.questions) ? snapshot.questions.length : 0;
+  if (questions)
+    rows.push([
+      'Buyer questions',
+      `${questions} ${questions === 1 ? 'question' : 'questions'}, each asked word for word, once per engine`,
+    ]);
+  const limitations = [...new Set([ONE_SAMPLE, ...strings(configuration?.limitations)])];
+  if (!snapshot)
+    limitations.push('This result has no saved setup, so the setup cannot be shown here.');
+  return { heading: 'How the answers were collected', rows, limitations };
+}
+
 export function comparisonReasons(comparison) {
   return (Array.isArray(comparison?.reasons) ? comparison.reasons : [])
     .map((reason) => reason?.message)
