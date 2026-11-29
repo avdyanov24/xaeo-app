@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   loadAnswerSet,
@@ -75,5 +78,43 @@ describe('sample answer set', () => {
     const data = valid();
     data.questions.push('Q2?');
     assert.throws(() => validateAnswerSet(data), /"Q2\?" has no answers/);
+  });
+});
+
+describe('sample answer set files', () => {
+  const fileWith = (t, content) => {
+    const dir = mkdtempSync(join(tmpdir(), 'xaeo-answers-'));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, 'answers.json');
+    writeFileSync(file, content);
+    return file;
+  };
+
+  it('loads a set from a file the caller names', (t) => {
+    const set = loadAnswerSet(fileWith(t, JSON.stringify(valid())));
+    assert.equal(set.client.name, 'Northside Plumbing');
+    assert.equal(set.answersFor('q1').claude.text, 'b');
+  });
+
+  it('refuses a file whose answers are invalid, naming the problem', (t) => {
+    const data = valid();
+    data.answers['Q1?'].chatgpt.text = '   ';
+    assert.throws(
+      () => loadAnswerSet(fileWith(t, JSON.stringify(data))),
+      /Invalid sample answer set[\s\S]*no chatgpt answer text/,
+    );
+  });
+
+  it('refuses a file that is not JSON', (t) => {
+    assert.throws(() => loadAnswerSet(fileWith(t, '{ not json')), SyntaxError);
+  });
+
+  it('has no answers for a question it was not given', (t) => {
+    const set = loadAnswerSet(fileWith(t, JSON.stringify(valid())));
+    assert.equal(set.answersFor('Who is the best electrician in Leeds?'), undefined);
+  });
+
+  it('rejects a set that is not an object at all', () => {
+    assert.throws(() => validateAnswerSet(null), /client needs a name and a domain/);
   });
 });

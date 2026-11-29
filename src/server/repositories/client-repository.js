@@ -69,6 +69,7 @@ export function listClients(db, workspaceId, { archived = false } = {}) {
     .map(toClient);
 }
 
+/** How many archived clients the workspace has; the clients list returns it as `archivedCount`. */
 export function countArchivedClients(db, workspaceId) {
   return db
     .prepare('SELECT count(*) AS n FROM clients WHERE workspace_id = ? AND archived_at IS NOT NULL')

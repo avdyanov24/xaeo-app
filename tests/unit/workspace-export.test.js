@@ -53,6 +53,21 @@ describe('workspace export', () => {
     assert.deepEqual(doc.members, []);
   });
 
+  it('exports a client with nothing under it as empty lists', () => {
+    const db = openDatabase(':memory:');
+    const id = workspaces.insertWorkspace(db, 'Mine');
+    clients.insertClient(db, {
+      workspaceId: id,
+      name: 'Harbor Dental',
+      domain: 'harbordental.test',
+    });
+    const [client] = exportWorkspace(db, id, NOW).clients;
+    assert.equal(client.name, 'Harbor Dental');
+    assert.deepEqual(client.questions, []);
+    assert.deepEqual(client.scans, []);
+    assert.deepEqual(client.fixes, []);
+  });
+
   it('never carries rows from another workspace', () => {
     const db = openDatabase(':memory:');
     const mine = workspaces.insertWorkspace(db, 'Mine');
