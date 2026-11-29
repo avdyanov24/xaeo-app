@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { transaction } from '../db/database.js';
-import { conflict, unauthorized } from '../lib/errors.js';
+import { conflict, unauthorized, validationFailed } from '../lib/errors.js';
 import { hashPassword, needsRehash, verifyPassword } from '../lib/password.js';
 import * as sessions from '../repositories/session-repository.js';
 import * as users from '../repositories/user-repository.js';
@@ -88,7 +88,29 @@ export function createAuthService({ db, sessionTtlMs = 14 * DAY_MS, now = Date.n
     return found;
   }
 
-  return { signup, login, logout, getSession };
+  /**
+   * Replaces the password after checking the current one, and signs out every other browser: a
+   * stolen session must not outlive the password change. The session in `token` stays signed in.
+   * @param {{ userId: number, token: string, currentPassword: string, newPassword: string }} input
+   * @returns {Promise<number>} how many other sessions were ended
+   */
+  async function changePassword({ userId, token, currentPassword, newPassword }) {
+    const user = users.findUserById(db, userId);
+    if (!user || !(await verifyPassword(currentPassword, user.passwordHash)))
+      throw validationFailed([{ field: 'currentPassword', message: 'is incorrect' }]);
+    users.updatePasswordHash(db, userId, await hashPassword(newPassword));
+    return sessions.deleteOtherSessions(db, userId, hashToken(token));
+  }
+
+  /**
+   * Ends every session of the user except the one in `token`.
+   * @returns {number} how many sessions were ended
+   */
+  function revokeOtherSessions(userId, token) {
+    return sessions.deleteOtherSessions(db, userId, hashToken(token));
+  }
+
+  return { signup, login, logout, getSession, changePassword, revokeOtherSessions };
 }
 
 const emailTaken = () => conflict('An account with this email already exists.');
