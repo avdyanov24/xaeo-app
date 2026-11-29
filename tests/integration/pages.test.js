@@ -35,6 +35,16 @@ describe('page routes', () => {
     }
   });
 
+  it('serves the account page and the script it loads', async (t) => {
+    const { request } = await startTestServer(t);
+    const page = await request('GET', '/account');
+    assert.equal(page.status, 200);
+    assert.match(page.body, /<script type="module" src="\/account-page\.js\?v=2"><\/script>/);
+    const script = await request('GET', '/account-page.js');
+    assert.equal(script.status, 200);
+    assert.match(script.headers['content-type'], /javascript/);
+  });
+
   it('serves the app shell at /app as html that revalidates', async (t) => {
     const { request, signIn } = await startTestServer(t);
     const cookie = await signIn();

@@ -59,6 +59,10 @@ Serve `login.html` and `signup.html` from `src/web`. A signed-in user is redirec
 
 The white-label report page: serves `src/web/report.html`. The page reads its data from `GET /api/app/clients/:id/report` or `GET /api/app/reports/:id` and sends the browser to `/login` when those answer `401`, so the HTML itself needs no session. It carries the agency's brand, never Xaeo's.
 
+### `GET /account`
+
+The account page: serves `src/web/account.html`, where a signed-in person changes their password, signs out their other sessions and, as a workspace owner, downloads the workspace data. The page reads `GET /api/session` and sends the browser to `/login?next=%2Faccount` when that answers `401`, so the HTML itself needs no session.
+
 ### `GET /<path>` for files in `src/web`
 
 Any other `GET` or `HEAD` request outside `/api` is looked up in `src/web`, so `/ui/js/main.js`, `/ds/tokens/colors.css` and `/assets/wordmark-48.webp` are the files at the same path in that folder.
