@@ -67,6 +67,14 @@ describe('Northside Plumbing sample client', () => {
     assert.equal(db.prepare('SELECT count(*) AS n FROM answers').get().n, 10);
   });
 
+  it('adds one client when two requests add it at the same time', async () => {
+    const results = await Promise.all([addSampleClient(db, ws), addSampleClient(db, ws)]);
+    assert.deepEqual(results.map((result) => result.created).sort(), [false, true]);
+    assert.equal(results[0].id, results[1].id);
+    assert.equal(clients.listClients(db, ws).length, 1);
+    assert.equal(scans.listScans(db, ws, results[0].id).length, 1);
+  });
+
   it('counts an archived sample client too, so it is restored and not duplicated', async () => {
     const first = await addSampleClient(db, ws);
     clients.setArchivedAt(db, ws, first.id, '2026-11-26T10:00:00.000Z');
