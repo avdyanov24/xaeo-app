@@ -23,6 +23,7 @@ export const ENGINES = Object.freeze({
 
 export const ENGINE_IDS = Object.freeze(Object.keys(ENGINES));
 
+/** True only for an engine the app asks; inherited keys such as `toString` are not engines. */
 export const isEngineId = (value) => Object.hasOwn(ENGINES, value);
 
 /** Raised when an engine cannot answer. Scans record it as a failed answer instead of crashing. */
