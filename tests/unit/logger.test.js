@@ -53,6 +53,22 @@ describe('logger', () => {
     );
   });
 
+  it('writes lines to stdout and errors to stderr when no sink is given', (t) => {
+    const out = t.mock.method(process.stdout, 'write', () => true);
+    const err = t.mock.method(process.stderr, 'write', () => true);
+    const logger = createLogger();
+    logger.info('listening');
+    logger.error('broken');
+
+    assert.equal(out.mock.callCount(), 1);
+    assert.equal(err.mock.callCount(), 1);
+    const [stdoutLine] = out.mock.calls[0].arguments;
+    const [stderrLine] = err.mock.calls[0].arguments;
+    assert.ok(stdoutLine.endsWith('\n'));
+    assert.equal(JSON.parse(stdoutLine).message, 'listening');
+    assert.equal(JSON.parse(stderrLine).message, 'broken');
+  });
+
   it('lists the levels it understands', () => {
     assert.deepEqual(LOG_LEVELS, ['debug', 'info', 'warn', 'error', 'silent']);
   });
