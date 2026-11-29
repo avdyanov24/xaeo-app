@@ -113,6 +113,18 @@ Ends the current session and clears the cookie. `204`, also when there was no se
 
 `200` with the session body for the cookie sent.
 
+## Account
+
+Your own sign-in settings. Both endpoints need a session.
+
+### `POST /api/account/password` (signed in)
+
+Body: `{ "currentPassword", "newPassword" }`; the new password is 10 to 200 characters. Replaces the password and ends every other session of this user; the browser sending the request stays signed in. `200` with `{ "otherSessionsEnded": 1 }`. `422 validation_failed` on the `currentPassword` field when it is wrong, or on `newPassword` when it is too short or long. After 5 wrong current passwords for the same user within 15 minutes, `429 too_many_requests` with a `Retry-After` header.
+
+### `POST /api/account/sessions/revoke-others` (signed in)
+
+Ends every other session of this user, for example browsers where they forgot to sign out. `200` with `{ "ended": 2 }`.
+
 ## App
 
 ### `GET /api/app/me` (signed in)

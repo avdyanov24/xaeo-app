@@ -1,3 +1,4 @@
+import { registerAccountRoutes } from './account.js';
 import { registerAnswerRoutes } from './answers.js';
 import { registerAppRoutes } from './app.js';
 import { registerAuthRoutes } from './auth.js';
@@ -17,6 +18,7 @@ import { registerXoRoutes } from './xo.js';
 export function registerRoutes(router, deps) {
   registerHealthRoutes(router, deps);
   registerAuthRoutes(router, deps);
+  registerAccountRoutes(router, deps);
   registerAppRoutes(router, deps);
   registerClientRoutes(router, deps);
   registerAnswerRoutes(router, deps);
