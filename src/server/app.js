@@ -16,6 +16,7 @@ import { createFixExportService } from './services/fixes/fix-export.js';
 import { createFixService } from './services/fixes/fix-service.js';
 import { createReportService } from './services/report-service.js';
 import { createLifecycleService } from './services/lifecycle-service.js';
+import { createTeamService } from './services/team-service.js';
 import { createWorkspaceService } from './services/workspace-service.js';
 import { createStatsService } from './services/stats-service.js';
 import { createSampleEngines } from './services/engines/sample-engine.js';
@@ -58,6 +59,7 @@ export function createApp({
   const fixExportService = createFixExportService({ db });
   const workspaceService = createWorkspaceService({ db });
   const lifecycleService = createLifecycleService({ db });
+  const teamService = createTeamService({ db });
   const answerSet = loadAnswerSet();
   const artifactService = createArtifactService({ db });
   const chatService = createChatService({
@@ -100,6 +102,7 @@ export function createApp({
     reportService,
     workspaceService,
     lifecycleService,
+    teamService,
     statsService,
     scanRunner,
     artifactService,

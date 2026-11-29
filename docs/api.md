@@ -129,6 +129,30 @@ Body: `{ "currentPassword", "newPassword" }`; the new password is 10 to 200 char
 
 Ends every other session of this user, for example browsers where they forgot to sign out. `200` with `{ "ended": 2 }`.
 
+## Team
+
+Who works in the workspace. Reading needs a session; inviting and removing need a workspace owner (`403 forbidden` for a member). Invitations are offers recorded for the owner: no email is sent.
+
+### `GET /api/app/team` (signed in)
+
+The members, owners first, each as `{ "userId", "name", "email", "role", "joinedAt", "you" }` with `role` `owner` or `member`. `invitations` lists the open invitations as `{ "id", "email", "role", "invitedBy", "createdAt" }`, newest first, for an owner; a member gets `[]`.
+
+### `POST /api/app/team/leave` (signed in)
+
+Takes the caller out of the workspace. `200` with `{ "left": true }`, and their session for it stops working. `409 conflict` when they are the only owner. Someone with no other workspace gets one of their own, so signing in again still works.
+
+### `DELETE /api/app/team/members/:userId` (owner)
+
+Removes a member with the same rules as leaving. `200` with `{ "removed": true }`. `404 not_found` when the person is not in this workspace, `409 conflict` for the last owner.
+
+### `POST /api/app/invitations` (owner)
+
+Body: `{ "email", "role" }`; `role` is `owner` or `member` (default `member`). The address is stored in lower case. `201` with `{ "invitation": { ... } }`. `409 conflict` when that person is already a member or the address already has an open invitation.
+
+### `DELETE /api/app/invitations/:id` (owner)
+
+Withdraws an open invitation. `200` with `{ "revoked": true }`; `404 not_found` for an unknown id or one from another workspace.
+
 ## App
 
 ### `GET /api/app/me` (signed in)

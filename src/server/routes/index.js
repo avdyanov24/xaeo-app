@@ -11,6 +11,7 @@ import { registerPageRoutes } from './pages.js';
 import { registerQuestionRoutes } from './questions.js';
 import { registerReportRoutes } from './reports.js';
 import { registerScanRoutes } from './scans.js';
+import { registerTeamRoutes } from './team.js';
 import { registerWorkspaceRoutes } from './workspace.js';
 import { registerXoRoutes } from './xo.js';
 
@@ -27,6 +28,7 @@ export function registerRoutes(router, deps) {
   registerQuestionRoutes(router, deps);
   registerReportRoutes(router, deps);
   registerScanRoutes(router, deps);
+  registerTeamRoutes(router, deps);
   registerXoRoutes(router, deps);
   registerWorkspaceRoutes(router, deps);
   registerLifecycleRoutes(router, deps);
