@@ -111,6 +111,16 @@ describe('the agency logo', () => {
     assert.equal((await call('GET', '/api/app/me')).json.workspace.logo, res.json.workspace.logo);
   });
 
+  it('answers HEAD with the file headers and no body', async (t) => {
+    const { call } = await setup(t);
+    await upload(call, PNG, 'image/png');
+    const res = await call('HEAD', '/api/app/brand/logo');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers['content-type'], 'image/png');
+    assert.equal(res.headers['content-length'], String(PNG.length));
+    assert.equal(res.body, '');
+  });
+
   it('accepts an SVG, ignoring a charset on the type', async (t) => {
     const { call } = await setup(t);
     const res = await upload(call, SVG, 'image/svg+xml; charset=utf-8');
@@ -232,6 +242,15 @@ describe('GET /api/app/export', () => {
   it('requires a session', async (t) => {
     const { request } = await startTestServer(t);
     assert.equal((await request('GET', '/api/app/export')).status, 401);
+  });
+
+  it('answers HEAD with the download headers and no body', async (t) => {
+    const { call } = await setup(t);
+    const res = await call('HEAD', '/api/app/export');
+    assert.equal(res.status, 200);
+    assert.match(res.headers['content-disposition'], /attachment; filename="xaeo-workspace-export/);
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.equal(res.body, '');
   });
 
   it('downloads the workspace with its clients, answers and fixes', async (t) => {
