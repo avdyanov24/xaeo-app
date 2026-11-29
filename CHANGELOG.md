@@ -46,6 +46,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Client deletion: owners request it for an archived client, which is deleted seven days later unless cancelled or unarchived.
 - `requireOwner` route guard.
 - Reports: the white-label report page at `/report`, `GET /api/app/clients/:id/report` and `GET /api/app/reports/:id` for the fix and progress documents, `POST /api/app/clients/:id/reports` to save a reviewed report, and `reportsList` on the client detail.
+- Account settings: the `/account` page, `POST /api/account/password` (checks the current password, ends the other sessions) and `POST /api/account/sessions/revoke-others`. Wrong current passwords are rate-limited per user.
 
 ### Fixed
 
