@@ -31,6 +31,7 @@ export function listClients(db, workspaceId) {
   ).map((row) => ({ ...row, sample: row.sample === 1 }));
 }
 
+/** Every question of every client, deleted ones included, grouped by client in display order. `active` is a boolean. */
 export function listQuestions(db, workspaceId) {
   return rows(
     db,
@@ -40,6 +41,7 @@ export function listQuestions(db, workspaceId) {
   ).map((row) => ({ ...row, active: row.active === 1 }));
 }
 
+/** Every scan of every client, oldest first within a client. */
 export function listScans(db, workspaceId) {
   return rows(
     db,
@@ -50,6 +52,7 @@ export function listScans(db, workspaceId) {
   ).map((row) => ({ ...row }));
 }
 
+/** Every answer of every scan. `citations`, `citedUrls` and `competitors` are parsed from their stored JSON; `mentioned` is a boolean. */
 export function listAnswers(db, workspaceId) {
   return rows(
     db,
@@ -67,6 +70,7 @@ export function listAnswers(db, workspaceId) {
   }));
 }
 
+/** Every fix of every client in list order. `engines` is parsed from its stored JSON. */
 export function listFixes(db, workspaceId) {
   return rows(
     db,
@@ -86,6 +90,7 @@ export function listFixEvidence(db, workspaceId) {
   ).map((row) => ({ ...row }));
 }
 
+/** Each time a fix was handed off, and through which channel. */
 export function listHandoffs(db, workspaceId) {
   return rows(
     db,

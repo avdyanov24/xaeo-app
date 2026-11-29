@@ -9,6 +9,7 @@ const SHIPPED = ['approved', 'applied'];
 
 /** Cards in the approvals list are not tied to a chat, so their id comes from the draft. */
 export const artifactCardId = (artifactId) => `art-${artifactId}`;
+/** Cards inside a chat are keyed by the card's own id. */
 export const chatCardId = (id) => `card-${id}`;
 
 /** Which buttons a draft offers this person, from its state and their role. */

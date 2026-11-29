@@ -68,6 +68,7 @@ export function updateBrand(db, id, { name, color, website, contact }) {
   ).run(name, color, website, contact, id);
 }
 
+/** Stores the workspace's IANA time zone name; the caller has checked it. */
 export function setTimezone(db, id, timezone) {
   db.prepare('UPDATE workspaces SET timezone = ? WHERE id = ?').run(timezone, id);
 }
@@ -82,6 +83,7 @@ export function setLogo(db, id, { data, type, updatedAt }) {
   );
 }
 
+/** Removes the logo file and its type and date. Safe to call when there is none. */
 export function clearLogo(db, id) {
   db.prepare(
     'UPDATE workspaces SET logo = NULL, logo_type = NULL, logo_updated_at = NULL WHERE id = ?',

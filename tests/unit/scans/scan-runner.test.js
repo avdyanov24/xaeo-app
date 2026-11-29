@@ -102,6 +102,19 @@ describe('scan runner', () => {
     assert.equal(answers.listAnswers(db, ws, id).length, 8);
   });
 
+  it('fails a queued scan whose questions changed before it started, with no answers stored', async () => {
+    const scanRunner = runner();
+    const { id } = scanRunner.startScan(ws, clientId);
+    const [first] = questions.listQuestions(db, ws, clientId);
+    questions.updateQuestion(db, ws, first.id, { active: false });
+    await scanRunner.idle();
+
+    const failed = scans.findScan(db, ws, id);
+    assert.equal(failed.state, 'failed');
+    assert.match(failed.error, /questions changed/);
+    assert.equal(answers.listAnswers(db, ws, id).length, 0);
+  });
+
   it('keeps the answers collected so far when a scan is cancelled, and stops asking', async () => {
     const run = {};
     let step = 0;

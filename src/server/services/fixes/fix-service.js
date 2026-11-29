@@ -19,6 +19,7 @@ export const DEFINITIONS = Object.freeze({
   },
 });
 
+/** The states a fix can be in: open, done, or decided against (`wont`). */
 export const STATUSES = Object.freeze(['todo', 'done', 'wont']);
 
 const engineName = (id) => ENGINES[id]?.name ?? id;

@@ -43,3 +43,56 @@ describe('validate', () => {
     assert.throws(() => validate(schema, null), HttpError);
   });
 });
+
+describe('validate rule types', () => {
+  const issuesOf = (rules, input) => {
+    try {
+      validate(rules, input);
+    } catch (error) {
+      return error.details.issues;
+    }
+    return [];
+  };
+
+  it('checks a string against its pattern', () => {
+    const rules = { code: { type: 'string', pattern: /^[a-z]+$/ } };
+    assert.deepEqual(validate(rules, { code: 'abc' }), { code: 'abc' });
+    assert.deepEqual(issuesOf(rules, { code: 'ab1' }), [
+      { field: 'code', message: 'has an invalid format' },
+    ]);
+  });
+
+  it('leaves a raw value exactly as sent, without trimming it', () => {
+    const rules = { body: { type: 'raw' } };
+    assert.deepEqual(validate(rules, { body: '  keep me  ' }), { body: '  keep me  ' });
+    assert.deepEqual(validate(rules, { body: { nested: [1] } }), { body: { nested: [1] } });
+  });
+
+  it('rejects a string where an integer is expected and a number that is not whole', () => {
+    const rules = { limit: { type: 'integer' } };
+    assert.equal(issuesOf(rules, { limit: 'ten' })[0].message, 'must be an integer');
+    assert.equal(issuesOf(rules, { limit: 1.5 })[0].message, 'must be an integer');
+  });
+
+  it('names the bound an integer breaks', () => {
+    const rules = { limit: { type: 'integer', min: 1, max: 100 } };
+    assert.equal(issuesOf(rules, { limit: 0 })[0].message, 'must be at least 1');
+    assert.equal(issuesOf(rules, { limit: '101' })[0].message, 'must be at most 100');
+  });
+
+  it('names the values an enum accepts', () => {
+    const rules = { status: { type: 'enum', values: ['open', 'done'] } };
+    assert.equal(issuesOf(rules, { status: 'later' })[0].message, 'must be one of: open, done');
+  });
+
+  it('treats an empty string as missing', () => {
+    const rules = { name: { type: 'string', required: true } };
+    assert.deepEqual(issuesOf(rules, { name: '   ' }), [{ field: 'name', message: 'is required' }]);
+  });
+
+  it('refuses a schema with a rule type it does not know', () => {
+    assert.throws(() => validate({ x: { type: 'date' } }, { x: '2026-11-29' }), {
+      message: 'Unknown validation type: date',
+    });
+  });
+});
