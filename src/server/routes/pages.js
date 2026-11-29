@@ -19,6 +19,8 @@ export function registerPageRoutes(router, { staticFiles, sessionHttp }) {
   router.get('/report', page('/report.html'));
   // The account page does the same: it reads /api/session and goes to /login when that answers 401.
   router.get('/account', page('/account.html'));
+  // The team page reads /api/session and /api/app/team the same way.
+  router.get('/team', page('/team.html'));
   for (const name of ['login', 'signup'])
     router.get(`/${name}`, (ctx) =>
       signedIn(ctx) ? sendRedirect(ctx.res, '/app') : page(`/${name}.html`)(ctx),
