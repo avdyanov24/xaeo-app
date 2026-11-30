@@ -25,6 +25,15 @@ describe('failure limiter', () => {
     assert.equal(limiter.retryAfterSeconds('other'), 0);
   });
 
+  it('does not block below the limit and counts each key separately', () => {
+    const { limiter } = setup();
+    limiter.recordFailure('a');
+    limiter.recordFailure('a');
+    for (let i = 0; i < 3; i += 1) limiter.recordFailure('b');
+    assert.equal(limiter.retryAfterSeconds('a'), 0, 'two failures of three allowed is not a block');
+    assert.ok(limiter.retryAfterSeconds('b') > 0, 'another key reaching the limit is blocked');
+  });
+
   it('unblocks when the window ends', () => {
     const { clock, limiter } = setup();
     for (let i = 0; i < 3; i += 1) limiter.recordFailure('k');
