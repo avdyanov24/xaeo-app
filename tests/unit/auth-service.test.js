@@ -152,4 +152,17 @@ describe('auth service', () => {
       assert.equal(auth.revokeOtherSessions(mine.session.user.id, mine.token), 0);
     });
   });
+
+  describe('hashToken', () => {
+    it('returns a stable 64-character hex digest that is not the token itself', () => {
+      const hash = hashToken('sample-token');
+      assert.match(hash, /^[0-9a-f]{64}$/);
+      assert.equal(hashToken('sample-token'), hash);
+      assert.notEqual(hash, 'sample-token');
+    });
+
+    it('gives different tokens different digests', () => {
+      assert.notEqual(hashToken('token-a'), hashToken('token-b'));
+    });
+  });
 });
