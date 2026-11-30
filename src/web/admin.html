@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Administrator · Xaeo</title>
+    <meta name="color-scheme" content="light dark" />
+    <script src="/prefs.js"></script>
+    <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/portal.css?v=24" />
+    <script type="module" src="/admin-page.js?v=1"></script>
+  </head>
+  <body data-page="admin">
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/app" aria-label="Back to your workspace">
+          <img
+            class="wm-light"
+            src="/assets/wordmark-163.webp"
+            srcset="/assets/wordmark-163.webp 1x, /assets/wordmark-326.webp 2x"
+            width="163"
+            height="48"
+            alt="Xaeo"
+          />
+          <img
+            class="wm-dark"
+            src="/assets/wordmark-white-48.webp"
+            srcset="/assets/wordmark-white-48.webp 1x, /assets/wordmark-white-326.webp 2x"
+            width="163"
+            height="48"
+            alt="Xaeo"
+          />
+        </a>
+        <nav class="header-links" aria-label="Main">
+          <a href="/app">Workspace</a>
+          <a href="/account">Account</a>
+          <a href="/admin" aria-current="page">Admin</a>
+        </nav>
+      </div>
+    </header>
+    <main class="mist section admin-page">
+      <div class="shell">
+        <div class="admin-hero">
+          <div>
+            <div class="eyebrow">Administrator</div>
+            <h1>Manage agency workspaces</h1>
+            <p class="lead">See every workspace and account, and invite people into a workspace.</p>
+          </div>
+          <nav class="admin-quicklinks" aria-label="On this page">
+            <a href="#workspaces">Workspaces</a>
+            <a href="#invitations">Invitations</a>
+            <a href="#accounts">Accounts</a>
+          </nav>
+        </div>
+
+        <section class="card account-section" id="workspaces" aria-labelledby="workspaces-title">
+          <div class="admin-section-head">
+            <div>
+              <h2 id="workspaces-title">Workspaces</h2>
+              <p>Each agency workspace, with how many people and active clients it has.</p>
+            </div>
+            <span class="pill" id="workspace-count">Loading…</span>
+          </div>
+          <div class="table-scroll">
+            <table class="account-list">
+              <thead>
+                <tr>
+                  <th scope="col">Workspace</th>
+                  <th scope="col">Members</th>
+                  <th scope="col">Active clients</th>
+                  <th scope="col">Created</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="workspaces-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section
+          class="card account-section admin-invite-card"
+          id="invitations"
+          aria-labelledby="invite-title"
+        >
+          <h2 id="invite-title">Invite someone to a workspace</h2>
+          <p>
+            The invitation is recorded for the workspace. Its owners see it on the team page, and
+            the address can be added to the workspace once they have an account.
+          </p>
+          <form id="invite-form">
+            <div class="field">
+              <label for="invite-workspace">Workspace</label>
+              <select id="invite-workspace" name="workspaceId" required></select>
+            </div>
+            <div class="field">
+              <label for="invite-email">Email</label>
+              <input
+                id="invite-email"
+                name="email"
+                type="email"
+                maxlength="254"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="invite-role">Role</label>
+              <select id="invite-role" name="role">
+                <option value="member">Member</option>
+                <option value="owner">Owner</option>
+              </select>
+            </div>
+            <button class="button" type="submit">Create invitation</button>
+            <p class="form-message" id="invite-message" role="status" aria-live="polite"></p>
+          </form>
+          <h3>Open invitations</h3>
+          <p class="admin-empty" id="invite-empty" hidden>No open invitations.</p>
+          <ul id="invite-list" class="request-list" aria-live="polite"></ul>
+        </section>
+
+        <section class="card account-section" id="accounts" aria-labelledby="accounts-title">
+          <div class="admin-section-head">
+            <div>
+              <h2 id="accounts-title">Accounts</h2>
+              <p>Everyone who can sign in, and the workspace they land in.</p>
+            </div>
+            <span class="pill" id="account-count">Loading…</span>
+          </div>
+          <div class="table-scroll">
+            <table class="account-list">
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Workspace</th>
+                  <th scope="col">Role</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <p class="footer-copy">© 2026 Xaeo</p>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="/app">Workspace</a>
+          <a href="/team">Team</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

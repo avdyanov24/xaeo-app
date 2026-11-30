@@ -67,6 +67,10 @@ The account page: serves `src/web/account.html`, where a signed-in person change
 
 The team page: serves `src/web/team.html`, which lists the members and, for an owner, the open invitations, an invite form and a remove button per member; a member can leave. It reads `GET /api/session` and `GET /api/app/team` and sends the browser to `/login?next=%2Fteam` when they answer `401`, so the HTML itself needs no session.
 
+### `GET /admin`
+
+The administrator page: serves `src/web/admin.html`, which lists the workspaces and accounts and has a form to invite an address into a workspace. It reads `GET /api/session` and sends the browser to `/login` when that answers `401` and to `/app` when the user is not an administrator, so the HTML itself needs no session. The data comes from the [administrator routes](#administrator), which check the role themselves.
+
 ### `GET /<path>` for files in `src/web`
 
 Any other `GET` or `HEAD` request outside `/api` is looked up in `src/web`, so `/ui/js/main.js`, `/ds/tokens/colors.css` and `/assets/wordmark-48.webp` are the files at the same path in that folder.
