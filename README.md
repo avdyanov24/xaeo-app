@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <img src="docs/media/walkthrough.gif" alt="A walkthrough of Xaeo: log in, open the client Northside Plumbing, read its answers and fixes, ask Xo for a draft, approve it and open the report" width="800">
+</p>
+
+<p align="center">
   <a href="https://github.com/avdyanov24/xaeo-app/actions/workflows/ci.yml"><img src="https://github.com/avdyanov24/xaeo-app/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22.13-339933?logo=node.js&logoColor=white" alt="Node.js 22.13 or newer">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
@@ -39,7 +43,7 @@ All screens show the seeded sample data (Brightline Digital and its example clie
 | ------------------------------------------- | -------------------------------------------------- |
 | ![Log in](docs/media/screenshots/login.png) | ![Administrator](docs/media/screenshots/admin.png) |
 
-To regenerate them, set `CHROME_BIN` to a Chrome or Chromium executable and run `npm run docs:screenshots`.
+To regenerate them, set `CHROME_BIN` to a Chrome or Chromium executable and run `npm run docs:screenshots`. The walkthrough at the top is `docs/media/walkthrough.gif`, with the same run as [an MP4](docs/media/walkthrough.mp4); `npm run docs:walkthrough` records both and needs `CHROME_BIN` and `ffmpeg`.
 
 ## Contents
 
@@ -140,6 +144,7 @@ The container runs as a non-root user and reports its health through `/api/healt
 | `npm test`                 | Run unit and integration tests with `node --test`                 |
 | `npm run test:coverage`    | Run the tests with a coverage report                              |
 | `npm run docs:screenshots` | Capture the README screenshots (needs `CHROME_BIN`)               |
+| `npm run docs:walkthrough` | Record the walkthrough GIF and MP4 (needs `CHROME_BIN`, `ffmpeg`) |
 | `npm run lint`             | Lint with ESLint (`lint:fix` applies safe fixes)                  |
 | `npm run format`           | Format with Prettier (`format:check` only checks)                 |
 | `npm run check`            | Lint, format check and tests: the same checks as CI               |
