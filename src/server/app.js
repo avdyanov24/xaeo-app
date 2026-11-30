@@ -78,10 +78,16 @@ export function createApp({
   // Scans that were running when the last process stopped can never finish; mark them failed.
   const recovered = scanRunner.recover();
   if (recovered) logger.info('scans_recovered', { count: recovered });
-  // Clients whose deletion grace period has ended are deleted now and then hourly. The timer never keeps the process alive.
-  const purged = lifecycleService.purgeDue();
-  if (purged) logger.info('clients_deleted', { count: purged });
-  setInterval(() => lifecycleService.purgeDue(), 60 * 60 * 1000).unref();
+  // Clients and workspaces whose deletion grace period has ended are deleted now and then hourly.
+  // The timer never keeps the process alive.
+  const purgeDue = () => {
+    const clientsDeleted = lifecycleService.purgeDue();
+    if (clientsDeleted) logger.info('clients_deleted', { count: clientsDeleted });
+    const workspacesDeleted = lifecycleService.purgeDueWorkspaces();
+    if (workspacesDeleted) logger.info('workspaces_deleted', { count: workspacesDeleted });
+  };
+  purgeDue();
+  setInterval(purgeDue, 60 * 60 * 1000).unref();
   // Five wrong passwords per address and email, then a 15-minute wait.
   const loginLimiter = createFailureLimiter({ limit: 5, windowMs: 15 * 60 * 1000 });
   const router = createRouter();

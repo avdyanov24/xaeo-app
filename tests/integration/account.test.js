@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { openDatabase } from '../../src/server/db/database.js';
+import * as workspaces from '../../src/server/repositories/workspace-repository.js';
 import { startTestServer } from '../helpers/server.js';
 
 const SIGNUP = {
@@ -190,5 +192,25 @@ describe('account API', () => {
     assert.deepEqual((await call('POST', 'deletion-cancel')).json, { deletion: null });
     assert.deepEqual((await call('POST', 'deletion-cancel')).json, { deletion: null });
     assert.deepEqual((await call('GET', 'deletion')).json, { deletion: null });
+  });
+
+  it('deletes a workspace whose grace period ended when the server starts', async (t) => {
+    const db = openDatabase(':memory:');
+    const due = workspaces.insertWorkspace(db, 'Past due');
+    const kept = workspaces.insertWorkspace(db, 'Still here');
+    workspaces.setDeletion(db, due, {
+      requestedAt: '2026-01-01T00:00:00.000Z',
+      executeAfter: '2026-01-08T00:00:00.000Z',
+    });
+    workspaces.setDeletion(db, kept, {
+      requestedAt: '2999-01-01T00:00:00.000Z',
+      executeAfter: '2999-01-08T00:00:00.000Z',
+    });
+    await startTestServer(t, {}, { db });
+    const names = db
+      .prepare('SELECT name FROM workspaces')
+      .all()
+      .map((row) => row.name);
+    assert.deepEqual(names, ['Still here']);
   });
 });
