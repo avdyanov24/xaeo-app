@@ -65,12 +65,12 @@ Xaeo is under active development. This list tracks what is in `main`:
 - [x] CI: lint, formatting, tests on Node.js 22 and 24, Docker image build and smoke test
 - [x] Static file server and the agency web app shell (pages, scripts, design tokens, fonts)
 - [x] Database layer and accounts (sign up, log in, sessions, user and admin roles)
-- [ ] Agency web app: clients, buyer questions, scans and answers
+- [x] Agency web app: clients, buyer questions, scans and answers
 - [x] Xo assistant and approvals: scripted replies, drafts with placeholders, owner approval and export
 - [x] Fixes and workspace settings: ranked fixes with status and a CSV handoff, agency brand and logo, time zone, workspace export, client deletion with a grace period
 - [x] White-label client reports: fix and progress reports under the agency's brand, printed through the browser
 - [x] Account and team: password change, signing out other sessions, team and invitations with owner checks, workspace download and deletion with a grace period
-- [ ] Admin pages
+- [x] Admin pages: workspaces, accounts and invitations for administrators
 
 ## Architecture
 
@@ -195,6 +195,7 @@ Tests use the built-in Node.js test runner. Unit tests in `tests/unit` cover sin
 
 ## Documentation
 
+- [User guide](docs/user-guide.md)
 - [Architecture](docs/architecture.md)
 - [HTTP API reference](docs/api.md)
 - [Architecture decision records](docs/adr/README.md)
