@@ -106,4 +106,50 @@ describe('auth service', () => {
     assert.equal(hashes.length, 1, 'only the new session is left');
     assert.notEqual(hashes[0].h, hashToken(token));
   });
+
+  describe('changePassword and revokeOtherSessions', () => {
+    const NEW_PASSWORD = 'another long sample password';
+
+    it('replaces the password and ends the other sessions but not the current one', async () => {
+      const first = await auth.signup(ALEX);
+      const second = await auth.login({ email: ALEX.email, password: ALEX.password });
+      const ended = await auth.changePassword({
+        userId: first.session.user.id,
+        token: second.token,
+        currentPassword: ALEX.password,
+        newPassword: NEW_PASSWORD,
+      });
+      assert.equal(ended, 1);
+      assert.equal(auth.getSession(first.token), null);
+      assert.ok(auth.getSession(second.token));
+      await assert.rejects(auth.login({ email: ALEX.email, password: ALEX.password }), {
+        status: 401,
+      });
+      await auth.login({ email: ALEX.email, password: NEW_PASSWORD });
+    });
+
+    it('rejects a wrong current password and changes nothing', async () => {
+      const { token, session } = await auth.signup(ALEX);
+      await assert.rejects(
+        auth.changePassword({
+          userId: session.user.id,
+          token,
+          currentPassword: 'not the password',
+          newPassword: NEW_PASSWORD,
+        }),
+        (error) => error.status === 422 && error.details.issues[0].field === 'currentPassword',
+      );
+      await auth.login({ email: ALEX.email, password: ALEX.password });
+    });
+
+    it('revokeOtherSessions keeps the current session and other users untouched', async () => {
+      const mine = await auth.signup(ALEX);
+      await auth.login({ email: ALEX.email, password: ALEX.password });
+      const other = await auth.signup({ ...ALEX, email: 'sam@brightline.example' });
+      assert.equal(auth.revokeOtherSessions(mine.session.user.id, mine.token), 1);
+      assert.ok(auth.getSession(mine.token));
+      assert.ok(auth.getSession(other.token));
+      assert.equal(auth.revokeOtherSessions(mine.session.user.id, mine.token), 0);
+    });
+  });
 });

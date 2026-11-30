@@ -14,7 +14,9 @@ import { createClientOverview } from './services/client-overview.js';
 import { createClientService } from './services/client-service.js';
 import { createFixExportService } from './services/fixes/fix-export.js';
 import { createFixService } from './services/fixes/fix-service.js';
+import { createReportService } from './services/report-service.js';
 import { createLifecycleService } from './services/lifecycle-service.js';
+import { createTeamService } from './services/team-service.js';
 import { createWorkspaceService } from './services/workspace-service.js';
 import { createStatsService } from './services/stats-service.js';
 import { createSampleEngines } from './services/engines/sample-engine.js';
@@ -53,9 +55,11 @@ export function createApp({
   const statsService = createStatsService({ db });
   const fixService = createFixService({ db });
   const clientOverview = createClientOverview({ db, fixService });
+  const reportService = createReportService({ db, fixService });
   const fixExportService = createFixExportService({ db });
   const workspaceService = createWorkspaceService({ db });
   const lifecycleService = createLifecycleService({ db });
+  const teamService = createTeamService({ db });
   const answerSet = loadAnswerSet();
   const artifactService = createArtifactService({ db });
   const chatService = createChatService({
@@ -74,10 +78,16 @@ export function createApp({
   // Scans that were running when the last process stopped can never finish; mark them failed.
   const recovered = scanRunner.recover();
   if (recovered) logger.info('scans_recovered', { count: recovered });
-  // Clients whose deletion grace period has ended are deleted now and then hourly. The timer never keeps the process alive.
-  const purged = lifecycleService.purgeDue();
-  if (purged) logger.info('clients_deleted', { count: purged });
-  setInterval(() => lifecycleService.purgeDue(), 60 * 60 * 1000).unref();
+  // Clients and workspaces whose deletion grace period has ended are deleted now and then hourly.
+  // The timer never keeps the process alive.
+  const purgeDue = () => {
+    const clientsDeleted = lifecycleService.purgeDue();
+    if (clientsDeleted) logger.info('clients_deleted', { count: clientsDeleted });
+    const workspacesDeleted = lifecycleService.purgeDueWorkspaces();
+    if (workspacesDeleted) logger.info('workspaces_deleted', { count: workspacesDeleted });
+  };
+  purgeDue();
+  setInterval(purgeDue, 60 * 60 * 1000).unref();
   // Five wrong passwords per address and email, then a 15-minute wait.
   const loginLimiter = createFailureLimiter({ limit: 5, windowMs: 15 * 60 * 1000 });
   const router = createRouter();
@@ -95,8 +105,10 @@ export function createApp({
     answerService,
     fixService,
     fixExportService,
+    reportService,
     workspaceService,
     lifecycleService,
+    teamService,
     statsService,
     scanRunner,
     artifactService,

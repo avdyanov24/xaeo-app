@@ -45,6 +45,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `GET /api/app/suggest`: starting buyer questions for a new client, from fixed templates.
 - Client deletion: owners request it for an archived client, which is deleted seven days later unless cancelled or unarchived.
 - `requireOwner` route guard.
+- Reports: the white-label report page at `/report`, `GET /api/app/clients/:id/report` and `GET /api/app/reports/:id` for the fix and progress documents, `POST /api/app/clients/:id/reports` to save a reviewed report, and `reportsList` on the client detail.
+- Account settings: the `/account` page, `POST /api/account/password` (checks the current password, ends the other sessions) and `POST /api/account/sessions/revoke-others`. Wrong current passwords are rate-limited per user.
+- Account data for workspace owners: `GET /api/account/export` (the workspace download), and `GET /api/account/deletion`, `POST /api/account/deletion-request` and `POST /api/account/deletion-cancel` for deleting the whole workspace after a seven-day grace period.
+- Workspaces past their deletion date are deleted at start-up and every hour, together with the accounts that belonged to nothing else.
 
 ### Fixed
 

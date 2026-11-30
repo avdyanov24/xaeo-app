@@ -1,6 +1,7 @@
 import { transaction } from '../db/database.js';
 import { conflict, notFound } from '../lib/errors.js';
 import * as clients from '../repositories/client-repository.js';
+import * as workspaces from '../repositories/workspace-repository.js';
 
 /** How long a client stays archived and readable between the request and the deletion. */
 export const GRACE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
@@ -46,6 +47,43 @@ export function createLifecycleService({ db, now = Date.now }) {
       deletionOf(workspaceId, clientId);
       clients.setDeletion(db, workspaceId, clientId, { requestedAt: null, executeAfter: null });
       return { deletion: null };
+    },
+
+    /** @returns {{ deletion: { requestedAt: string, executeAfter: string } | null }} */
+    getWorkspaceDeletion(workspaceId) {
+      return { deletion: workspaces.findDeletion(db, workspaceId) };
+    },
+
+    /**
+     * Schedules the deletion of the whole workspace. Asking again keeps the first date, so a
+     * repeated request never pushes the deletion back.
+     */
+    requestWorkspaceDeletion(workspaceId) {
+      const existing = workspaces.findDeletion(db, workspaceId);
+      if (existing) return { deletion: existing };
+      const deletion = {
+        requestedAt: new Date(now()).toISOString(),
+        executeAfter: new Date(now() + GRACE_PERIOD_MS).toISOString(),
+      };
+      workspaces.setDeletion(db, workspaceId, deletion);
+      return { deletion };
+    },
+
+    /** Cancels a pending workspace deletion. Safe to repeat. */
+    cancelWorkspaceDeletion(workspaceId) {
+      workspaces.setDeletion(db, workspaceId, { requestedAt: null, executeAfter: null });
+      return { deletion: null };
+    },
+
+    /**
+     * Deletes every workspace whose grace period has ended, with its data and the accounts that
+     * belonged to nothing else. Run at start-up and on a timer; it is not reachable from a request.
+     * @returns {number} how many workspaces were deleted
+     */
+    purgeDueWorkspaces() {
+      const due = workspaces.listDueForDeletion(db, new Date(now()).toISOString());
+      for (const id of due) transaction(db, () => workspaces.deleteWorkspace(db, id));
+      return due.length;
     },
 
     /**

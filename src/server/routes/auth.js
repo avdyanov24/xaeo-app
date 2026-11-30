@@ -65,10 +65,10 @@ export function registerAuthRoutes(router, { auth, sessionHttp, loginLimiter }) 
 const sessionBody = ({ user, workspace }) => ({ user, workspace });
 
 /** Passwords are raw input (never trimmed): every character the user typed counts. */
-function checkNewPassword(password) {
+export function checkNewPassword(password, field = 'password') {
   let message;
   if (typeof password !== 'string') message = 'must be a string';
   else if (password.length < 10) message = 'must be at least 10 characters';
   else if (password.length > 200) message = 'must be at most 200 characters';
-  if (message) throw validationFailed([{ field: 'password', message }]);
+  if (message) throw validationFailed([{ field, message }]);
 }

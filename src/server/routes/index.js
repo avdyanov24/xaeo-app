@@ -1,3 +1,4 @@
+import { registerAccountRoutes } from './account.js';
 import { registerAnswerRoutes } from './answers.js';
 import { registerAppRoutes } from './app.js';
 import { registerAuthRoutes } from './auth.js';
@@ -8,7 +9,9 @@ import { registerHealthRoutes } from './health.js';
 import { registerLifecycleRoutes } from './lifecycle.js';
 import { registerPageRoutes } from './pages.js';
 import { registerQuestionRoutes } from './questions.js';
+import { registerReportRoutes } from './reports.js';
 import { registerScanRoutes } from './scans.js';
+import { registerTeamRoutes } from './team.js';
 import { registerWorkspaceRoutes } from './workspace.js';
 import { registerXoRoutes } from './xo.js';
 
@@ -16,13 +19,16 @@ import { registerXoRoutes } from './xo.js';
 export function registerRoutes(router, deps) {
   registerHealthRoutes(router, deps);
   registerAuthRoutes(router, deps);
+  registerAccountRoutes(router, deps);
   registerAppRoutes(router, deps);
   registerClientRoutes(router, deps);
   registerAnswerRoutes(router, deps);
   registerEngineRoutes(router, deps);
   registerFixRoutes(router, deps);
   registerQuestionRoutes(router, deps);
+  registerReportRoutes(router, deps);
   registerScanRoutes(router, deps);
+  registerTeamRoutes(router, deps);
   registerXoRoutes(router, deps);
   registerWorkspaceRoutes(router, deps);
   registerLifecycleRoutes(router, deps);

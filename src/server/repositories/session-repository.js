@@ -44,3 +44,15 @@ export function deleteSession(db, tokenHash) {
 export function deleteExpiredSessions(db, nowIso) {
   return Number(db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(nowIso).changes);
 }
+
+/**
+ * Removes every session of one user except the one with `keepTokenHash`.
+ * @returns {number} how many sessions were removed
+ */
+export function deleteOtherSessions(db, userId, keepTokenHash) {
+  return Number(
+    db
+      .prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?')
+      .run(userId, keepTokenHash).changes,
+  );
+}

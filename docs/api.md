@@ -55,6 +55,18 @@ The agency web app: serves `src/web/app.html` to a signed-in user. The page is `
 
 Serve `login.html` and `signup.html` from `src/web`. A signed-in user is redirected to `/app` instead.
 
+### `GET /report`
+
+The white-label report page: serves `src/web/report.html`. The page reads its data from `GET /api/app/clients/:id/report` or `GET /api/app/reports/:id` and sends the browser to `/login` when those answer `401`, so the HTML itself needs no session. It carries the agency's brand, never Xaeo's.
+
+### `GET /account`
+
+The account page: serves `src/web/account.html`, where a signed-in person changes their password, signs out their other sessions and, as a workspace owner, downloads the workspace data. The page reads `GET /api/session` and sends the browser to `/login?next=%2Faccount` when that answers `401`, so the HTML itself needs no session.
+
+### `GET /team`
+
+The team page: serves `src/web/team.html`, which lists the members and, for an owner, the open invitations, an invite form and a remove button per member; a member can leave. It reads `GET /api/session` and `GET /api/app/team` and sends the browser to `/login?next=%2Fteam` when they answer `401`, so the HTML itself needs no session.
+
 ### `GET /<path>` for files in `src/web`
 
 Any other `GET` or `HEAD` request outside `/api` is looked up in `src/web`, so `/ui/js/main.js`, `/ds/tokens/colors.css` and `/assets/wordmark-48.webp` are the files at the same path in that folder.
@@ -108,6 +120,58 @@ Ends the current session and clears the cookie. `204`, also when there was no se
 ### `GET /api/session` (signed in)
 
 `200` with the session body for the cookie sent.
+
+## Account
+
+Your own sign-in settings, and for a workspace owner the data download and the deletion of the whole workspace. Every endpoint needs a session; the last four are for the workspace owner (`403 forbidden` for a member).
+
+### `POST /api/account/password` (signed in)
+
+Body: `{ "currentPassword", "newPassword" }`; the new password is 10 to 200 characters. Replaces the password and ends every other session of this user; the browser sending the request stays signed in. `200` with `{ "otherSessionsEnded": 1 }`. `422 validation_failed` on the `currentPassword` field when it is wrong, or on `newPassword` when it is too short or long. After 5 wrong current passwords for the same user within 15 minutes, `429 too_many_requests` with a `Retry-After` header.
+
+### `POST /api/account/sessions/revoke-others` (signed in)
+
+Ends every other session of this user, for example browsers where they forgot to sign out. `200` with `{ "ended": 2 }`.
+
+### `GET /api/account/export` (signed in, workspace owner)
+
+The same file as `GET /api/app/export`: the whole workspace as `xaeo-workspace-export.json`, without password hashes or session tokens.
+
+### `GET /api/account/deletion` (signed in, workspace owner)
+
+`{ "deletion": { "requestedAt", "executeAfter" } }`, or `{ "deletion": null }` when none is pending. Both are ISO timestamps.
+
+### `POST /api/account/deletion-request` (signed in, workspace owner)
+
+Schedules the deletion of the whole workspace seven days ahead and answers `{ deletion }` as above. Until then everything stays readable and usable. Asking again keeps the first date. After the date the workspace is deleted with its clients, scans, fixes, reports and team; accounts that belong to no other workspace are deleted too. The server checks for due deletions at start-up and every hour.
+
+### `POST /api/account/deletion-cancel` (signed in, workspace owner)
+
+Cancels a pending deletion and answers `{ "deletion": null }`. Safe to repeat.
+
+## Team
+
+Who works in the workspace. Reading needs a session; inviting and removing need a workspace owner (`403 forbidden` for a member). Invitations are offers recorded for the owner: no email is sent.
+
+### `GET /api/app/team` (signed in)
+
+The members, owners first, each as `{ "userId", "name", "email", "role", "joinedAt", "you" }` with `role` `owner` or `member`. `invitations` lists the open invitations as `{ "id", "email", "role", "invitedBy", "createdAt" }`, newest first, for an owner; a member gets `[]`.
+
+### `POST /api/app/team/leave` (signed in)
+
+Takes the caller out of the workspace. `200` with `{ "left": true }`, and their session for it stops working. `409 conflict` when they are the only owner. Someone with no other workspace gets one of their own, so signing in again still works.
+
+### `DELETE /api/app/team/members/:userId` (owner)
+
+Removes a member with the same rules as leaving. `200` with `{ "removed": true }`. `404 not_found` when the person is not in this workspace, `409 conflict` for the last owner.
+
+### `POST /api/app/invitations` (owner)
+
+Body: `{ "email", "role" }`; `role` is `owner` or `member` (default `member`). The address is stored in lower case. `201` with `{ "invitation": { ... } }`. `409 conflict` when that person is already a member or the address already has an open invitation.
+
+### `DELETE /api/app/invitations/:id` (owner)
+
+Withdraws an open invitation. `200` with `{ "revoked": true }`; `404 not_found` for an unknown id or one from another workspace.
 
 ## App
 
@@ -207,6 +271,7 @@ One client in the shape above, with differences: `questions` is the list `[{ id,
 - `comparison` (`{ matchedPairs, previousOk, currentOk, complete }`) and `changes` (`{ gained, lost }`, each `[{ answerId, engine, question }]`) set the latest scan beside the one before it; `comparison` is `null` on the first scan and `changes` is empty. `comparisonAvailability` says whether that comparison is like for like, and `latestConfiguration` how the latest answers were collected.
 - `failed` and `skipped`: answers in the latest scan that failed, and that came from engines that are not connected (always `0`: both engines are always connected). `latestScanId` is the latest scan's id, or `null`.
 - `topFix` (the first open fix, in the shape of `GET /api/app/clients/:id/fixes`, or `null`), `estimate` (`{ current, total, projected }` or `null`) and `doneMarkers` (`[{ doneAt, title }]`, `doneAt` in milliseconds, one per fix marked done).
+- `reportsList`: the client's saved reports, newest first, `[{ id, type, createdAt }]` with `createdAt` in milliseconds.
 
 Only this route carries the overview fields; the routes that change a client respond with the client without them. `404` for a client in another workspace.
 
@@ -478,6 +543,26 @@ Which fixes have been exported: `{ "handoffs": [{ "fixId": "1", "csv": { "state"
 ### `POST /api/app/clients/:id/handoffs` (signed in)
 
 Records that fixes went into an export. Body: `{ "fixIds": ["1", "2"], "channel": "csv" }`, one to 100 ids as the Fixes view has them. Answers `{ "recorded": 2 }`. Repeated ids count once. `404` when any id is not this client's fix, and then nothing is recorded; `422` for a malformed list.
+
+## Reports
+
+A report is the white-label document an agency gives a client: the fix report (what the engines said, who they recommend instead, the proposed fixes with their code) or the progress report (how the answers changed since the first scan). It is built from the answers of one finished scan. A preview saves nothing; a report is saved when the person confirms they reviewed it and prints it, and from then on it reopens with the numbers of the scan it was saved with. Any member of the workspace can open and save reports. Printing to PDF is the browser's print dialog; there is no PDF route and no email route.
+
+### `GET /api/app/clients/:id/reports` (signed in)
+
+The client's saved reports: `{ "reports": [{ "id": 1, "type": "fix", "createdAt": 1796000000000 }] }`, newest first, `createdAt` in milliseconds. With `?check=1` (and optionally `&type=fix|progress`) it answers whether a report can be built now: `{ "ready": true }`, or `{ "ready": false, "error": "..." }` before the client's first finished scan. `404` for a client in another workspace; `422` for an unknown `type`.
+
+### `POST /api/app/clients/:id/reports` (signed in)
+
+Saves the report the person just reviewed. Body: `{ "type": "fix" | "progress", "answers": false, "estimates": false, "reviewed": true, "reviewedScanId": 3 }`. `answers` adds the full answers as an appendix and `estimates` adds the estimated gains; both default to `false`. `reviewed` must be `true` and `reviewedScanId` the id of the scan the preview showed. Responds `201` with `{ "id" }`. `409` when no scan has finished or a newer one finished since the preview opened (open the preview again and review it again), `404` for a client in another workspace, `422` for a malformed body or `reviewed` not `true`.
+
+### `GET /api/app/clients/:id/report` (signed in)
+
+A preview built from the client's latest finished scan, `?type=fix` (default) or `progress`. The document holds `date` (milliseconds), `client`, `workspace` (the agency's name, colour, website, contact and logo URL), `source` (`scanId`, `clientId`, `sample`, `configuration`, `comparisonAvailability`), `method`, `definitions`, `coverage`, `engines`, `engineNames`, `summary` (`ok`, `mentioned`, `cited`), `grid` (one row per buyer question with a cell per engine, or `null` where no answer came back), `competitors`, `sources`, `fixes` and `estimate` (as in `GET /api/app/clients/:id/fixes`), `answers`, and `progress`. `progress` is `null` until a second scan has finished; then it holds `scans` (`[{ date, ok, mentioned }]`, oldest first), `baseline` and `latest` (`{ date, ok, mentioned, perEngine }`), `matchedPairs` and `done` (`[{ title, doneAt }]`). `409` before the first finished scan, `404` for a client in another workspace, `422` for an unknown `type`.
+
+### `GET /api/app/reports/:id` (signed in)
+
+A saved report, in the same document as the preview but built from the scan it was saved with (and the finished scans up to it), plus `reportType` and `reportOptions` (`{ answers, estimates }`). Fixes show their status now. `404` for a report in another workspace.
 
 ## Workspace settings
 
