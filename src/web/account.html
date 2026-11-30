@@ -10,7 +10,7 @@
     <link rel="icon" href="/assets/favicon/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/favicon/apple-touch-icon.png" />
     <link rel="stylesheet" href="/portal.css?v=24" />
-    <script type="module" src="/account-page.js?v=2"></script>
+    <script type="module" src="/account-page.js?v=4"></script>
   </head>
   <body data-page="account" class="account-page">
     <header class="site-header">
@@ -126,6 +126,29 @@
           <p class="small muted" id="data-owner-note" hidden>
             Only a workspace owner can download the workspace data.
           </p>
+        </section>
+
+        <section class="card team-card" aria-labelledby="delete-title" id="delete" hidden>
+          <h2 id="delete-title">Delete this workspace</h2>
+          <p id="delete-intro">
+            Deleting removes the workspace with its clients, scans, answers, fixes, saved reports
+            and team. Nothing is deleted at once: it happens seven days after you ask, and you can
+            cancel until then.
+          </p>
+          <p class="small" id="delete-pending" role="status" hidden></p>
+          <div class="inline-actions">
+            <button class="button secondary" type="button" id="delete-request">
+              Delete workspace
+            </button>
+            <button class="button secondary" type="button" id="delete-confirm" hidden>
+              Yes, delete it in seven days
+            </button>
+            <button class="button secondary" type="button" id="delete-keep" hidden>Keep it</button>
+            <button class="button secondary" type="button" id="delete-cancel" hidden>
+              Cancel the deletion
+            </button>
+          </div>
+          <p class="form-message" id="delete-message" role="status" aria-live="polite"></p>
         </section>
       </div>
     </main>

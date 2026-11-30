@@ -1,4 +1,5 @@
-// Account page: sign-in settings (password, other sessions) and the workspace data download.
+// Account page: sign-in settings (password, other sessions), the workspace data download and,
+// for owners, deleting the workspace.
 // All text goes through textContent; no inline script or style.
 const $ = (id) => document.getElementById(id);
 
@@ -97,6 +98,65 @@ async function main() {
     }
     button.disabled = false;
   });
+
+  if (owner) await deletionControls();
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dateOf = (iso) => {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+};
+
+/** Owners only: ask for the workspace deletion in two clicks, and cancel it while it is pending. */
+async function deletionControls() {
+  const { deletion } = await api('/api/account/deletion');
+  const show = (state) => {
+    $('delete-pending').hidden = !state.pending;
+    if (state.pending) {
+      $('delete-pending').textContent = `The workspace will be deleted on ${dateOf(
+        state.pending.executeAfter,
+      )}. Until then you can keep using it.`;
+    }
+    $('delete-request').hidden = state.pending || state.confirming;
+    $('delete-confirm').hidden = !state.confirming;
+    $('delete-keep').hidden = !state.confirming;
+    $('delete-cancel').hidden = !state.pending;
+  };
+  show({ pending: deletion, confirming: false });
+  $('delete').hidden = false;
+  if (location.hash === '#delete') $('delete').scrollIntoView();
+
+  const act = async (button, path, onDone) => {
+    button.disabled = true;
+    say('delete-message', '', 'normal');
+    try {
+      onDone((await api(path, {})).deletion);
+    } catch (error) {
+      say('delete-message', error.message);
+    }
+    button.disabled = false;
+  };
+  $('delete-request').addEventListener('click', () => {
+    show({ pending: null, confirming: true });
+    $('delete-keep').focus();
+  });
+  $('delete-keep').addEventListener('click', () => {
+    show({ pending: null, confirming: false });
+    $('delete-request').focus();
+  });
+  $('delete-confirm').addEventListener('click', (event) =>
+    act(event.currentTarget, '/api/account/deletion-request', (pending) => {
+      show({ pending, confirming: false });
+      say('delete-message', 'Deletion scheduled.', 'success');
+    }),
+  );
+  $('delete-cancel').addEventListener('click', (event) =>
+    act(event.currentTarget, '/api/account/deletion-cancel', () => {
+      show({ pending: null, confirming: false });
+      say('delete-message', 'Deletion cancelled. Nothing was removed.', 'success');
+    }),
+  );
 }
 
 main().catch((error) => {

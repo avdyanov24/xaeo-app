@@ -39,7 +39,7 @@ describe('page routes', () => {
     const { request } = await startTestServer(t);
     const page = await request('GET', '/account');
     assert.equal(page.status, 200);
-    assert.match(page.body, /<script type="module" src="\/account-page\.js\?v=2"><\/script>/);
+    assert.match(page.body, /<script type="module" src="\/account-page\.js\?v=4"><\/script>/);
     const script = await request('GET', '/account-page.js');
     assert.equal(script.status, 200);
     assert.match(script.headers['content-type'], /javascript/);
