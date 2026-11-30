@@ -20,6 +20,15 @@ describe('password hashing', () => {
     assert.equal(await verifyPassword('café-pass', hash), true);
   });
 
+  it('accepts a decomposed password against a hash of the composed form', async () => {
+    const composed = 'caf\u00e9-pass';
+    const decomposed = 'cafe\u0301-pass';
+    assert.notEqual(composed, decomposed);
+    const hash = await hashPassword(composed);
+    assert.equal(await verifyPassword(decomposed, hash), true);
+    assert.equal(await verifyPassword('cafe-pass', hash), false);
+  });
+
   it('returns false for malformed hashes instead of throwing', async () => {
     for (const stored of ['', 'plain', 'scrypt$x$8$1$aa$bb', 'bcrypt$1$2$3$4$5', null]) {
       assert.equal(await verifyPassword('anything', stored), false);
