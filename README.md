@@ -177,16 +177,20 @@ Tests use the built-in Node.js test runner. Unit tests in `tests/unit` cover sin
 ├── .github/              CI workflow, Dependabot, issue and pull request templates
 ├── docs/
 │   ├── adr/              architecture decision records
+│   ├── media/            screenshots and the walkthrough GIF and MP4
 │   ├── api.md            HTTP API reference
-│   └── architecture.md   how the server is organised
+│   ├── architecture.md   how the server is organised
+│   └── user-guide.md     a tour of the app
+├── scripts/              database seed and reset, screenshot and walkthrough recorders
 ├── src/
 │   ├── web/              the browser UI: app.html, ui/js, design tokens, fonts, assets
 │   └── server/
+│       ├── db/           SQLite connection, migrations and seed data
 │       ├── http/         router, JSON body parsing, response helpers, static files
 │       ├── routes/       HTTP handlers, one module per area
 │       ├── services/     business logic
 │       ├── repositories/ SQL access
-│       ├── lib/          errors, logger, validation
+│       ├── lib/          errors, logger, password hashing, rate limit, validation
 │       ├── app.js        builds the request handler
 │       ├── config.js     environment configuration
 │       └── index.js      process entry point
