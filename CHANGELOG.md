@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `npm run docs:screenshots`, which captures screenshots of the main screens from a temporary seeded database, the screenshot gallery in the README and a user guide at `docs/user-guide.md`.
 - Administrator routes under `/api/admin` for accounts, workspaces and invitations, behind `requireAdmin`, and the administrator page at `/admin`.
 - Static file server for `src/web`: content types, ETag and conditional requests, `HEAD`, a no-cache policy for pages, and protection against path traversal, dotfiles and symlinks that leave the folder.
 - Page routes: `/` redirects to `/app`, `/app` serves the agency web app, `/login` and `/signup` serve their pages when present.
