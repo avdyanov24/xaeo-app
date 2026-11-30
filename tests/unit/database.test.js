@@ -88,6 +88,8 @@ describe('database', () => {
         logo_type: null,
         logo_updated_at: null,
         timezone: 'Europe/London',
+        deletion_requested_at: null,
+        deletion_execute_after: null,
       },
     );
   });

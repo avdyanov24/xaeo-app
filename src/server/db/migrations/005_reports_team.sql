@@ -32,3 +32,8 @@ CREATE TABLE invitations (
   created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   UNIQUE (workspace_id, email)
 ) STRICT;
+
+-- Deleting a whole workspace waits for a grace period, like deleting a client. Both stay NULL
+-- until an owner asks.
+ALTER TABLE workspaces ADD COLUMN deletion_requested_at TEXT;
+ALTER TABLE workspaces ADD COLUMN deletion_execute_after TEXT;

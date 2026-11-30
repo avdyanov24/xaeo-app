@@ -99,3 +99,47 @@ export function findLogo(db, id) {
     .get(id);
   return row && { data: Buffer.from(row.logo), type: row.type, updatedAt: row.updatedAt };
 }
+
+/**
+ * The pending deletion of a workspace.
+ * @returns {{ requestedAt: string, executeAfter: string } | null} null when none is pending
+ */
+export function findDeletion(db, id) {
+  const row = db
+    .prepare(
+      'SELECT deletion_requested_at AS requestedAt, deletion_execute_after AS executeAfter FROM workspaces WHERE id = ?',
+    )
+    .get(id);
+  return row?.requestedAt ? { requestedAt: row.requestedAt, executeAfter: row.executeAfter } : null;
+}
+
+/** Sets or clears (pass nulls) the pending deletion of a workspace. */
+export function setDeletion(db, id, { requestedAt, executeAfter }) {
+  db.prepare(
+    'UPDATE workspaces SET deletion_requested_at = ?, deletion_execute_after = ? WHERE id = ?',
+  ).run(requestedAt, executeAfter, id);
+}
+
+/**
+ * Workspaces whose grace period has ended: this is for the background purge, not for a request.
+ * @param {string} nowIso
+ * @returns {number[]} workspace ids
+ */
+export function listDueForDeletion(db, nowIso) {
+  return db
+    .prepare(
+      `SELECT id FROM workspaces
+       WHERE deletion_execute_after IS NOT NULL AND deletion_execute_after <= ? ORDER BY id`,
+    )
+    .all(nowIso)
+    .map((row) => row.id);
+}
+
+/**
+ * Deletes a workspace with everything in it, then the people who belonged to nothing else, so no
+ * account is left that could sign in to no workspace.
+ */
+export function deleteWorkspace(db, id) {
+  db.prepare('DELETE FROM workspaces WHERE id = ?').run(id);
+  db.prepare('DELETE FROM users WHERE id NOT IN (SELECT user_id FROM memberships)').run();
+}
