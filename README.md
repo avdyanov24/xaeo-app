@@ -19,10 +19,31 @@
 
 Xaeo is a web app for SEO and marketing agencies. When a potential customer asks ChatGPT or Claude "who is the best plumber in Leeds?", some businesses get recommended and others are never mentioned. Xaeo asks those buyer questions for each of an agency's clients, records who gets recommended and which pages are cited, and turns the gaps into prioritised fixes. Xo, the built-in assistant, drafts each fix for a person on the agency team to review and approve, and the results go into white-label reports the agency sends to its client.
 
-<!-- Screenshots and a short screen recording go here once the web app runs end to end. -->
+## Screenshots
+
+All screens show the seeded sample data (Brightline Digital and its example client Northside Plumbing). [The user guide](docs/user-guide.md) walks through them.
+
+| Clients                                        | Client overview                                                |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| ![Clients](docs/media/screenshots/clients.png) | ![Client overview](docs/media/screenshots/client-overview.png) |
+
+| Answers                                        | Fixes                                      |
+| ---------------------------------------------- | ------------------------------------------ |
+| ![Answers](docs/media/screenshots/answers.png) | ![Fixes](docs/media/screenshots/fixes.png) |
+
+| Xo assistant                                     | White-label report                           |
+| ------------------------------------------------ | -------------------------------------------- |
+| ![Xo panel](docs/media/screenshots/xo-panel.png) | ![Report](docs/media/screenshots/report.png) |
+
+| Log in                                      | Administrator                                      |
+| ------------------------------------------- | -------------------------------------------------- |
+| ![Log in](docs/media/screenshots/login.png) | ![Administrator](docs/media/screenshots/admin.png) |
+
+To regenerate them, set `CHROME_BIN` to a Chrome or Chromium executable and run `npm run docs:screenshots`.
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Project status](#project-status)
 - [Architecture](#architecture)
 - [Getting started](#getting-started)
@@ -110,17 +131,18 @@ The container runs as a non-root user and reports its health through `/api/healt
 
 ## Scripts
 
-| Command                 | What it does                                                      |
-| ----------------------- | ----------------------------------------------------------------- |
-| `npm start`             | Start the server (reads `.env` when present)                      |
-| `npm run dev`           | Start the server and restart it when files change                 |
-| `npm run db:seed`       | Create the sample workspace and test accounts (not in production) |
-| `npm run db:reset`      | Delete the local database, recreate it and seed it again          |
-| `npm test`              | Run unit and integration tests with `node --test`                 |
-| `npm run test:coverage` | Run the tests with a coverage report                              |
-| `npm run lint`          | Lint with ESLint (`lint:fix` applies safe fixes)                  |
-| `npm run format`        | Format with Prettier (`format:check` only checks)                 |
-| `npm run check`         | Lint, format check and tests: the same checks as CI               |
+| Command                    | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm start`                | Start the server (reads `.env` when present)                      |
+| `npm run dev`              | Start the server and restart it when files change                 |
+| `npm run db:seed`          | Create the sample workspace and test accounts (not in production) |
+| `npm run db:reset`         | Delete the local database, recreate it and seed it again          |
+| `npm test`                 | Run unit and integration tests with `node --test`                 |
+| `npm run test:coverage`    | Run the tests with a coverage report                              |
+| `npm run docs:screenshots` | Capture the README screenshots (needs `CHROME_BIN`)               |
+| `npm run lint`             | Lint with ESLint (`lint:fix` applies safe fixes)                  |
+| `npm run format`           | Format with Prettier (`format:check` only checks)                 |
+| `npm run check`            | Lint, format check and tests: the same checks as CI               |
 
 ## Configuration
 
