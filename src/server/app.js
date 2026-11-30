@@ -8,6 +8,7 @@ import { sendError, sendJson, setSecurityHeaders } from './http/respond.js';
 import { HttpError, notFound } from './lib/errors.js';
 import { createFailureLimiter } from './lib/rate-limit.js';
 import { registerRoutes } from './routes/index.js';
+import { createAdminService } from './services/admin-service.js';
 import { createAnswerService } from './services/answer-service.js';
 import { createAuthService } from './services/auth-service.js';
 import { createClientOverview } from './services/client-overview.js';
@@ -60,6 +61,7 @@ export function createApp({
   const workspaceService = createWorkspaceService({ db });
   const lifecycleService = createLifecycleService({ db });
   const teamService = createTeamService({ db });
+  const adminService = createAdminService({ db, teamService });
   const answerSet = loadAnswerSet();
   const artifactService = createArtifactService({ db });
   const chatService = createChatService({
@@ -109,6 +111,7 @@ export function createApp({
     workspaceService,
     lifecycleService,
     teamService,
+    adminService,
     statsService,
     scanRunner,
     artifactService,

@@ -1,4 +1,5 @@
 import { registerAccountRoutes } from './account.js';
+import { registerAdminRoutes } from './admin.js';
 import { registerAnswerRoutes } from './answers.js';
 import { registerAppRoutes } from './app.js';
 import { registerAuthRoutes } from './auth.js';
@@ -20,6 +21,7 @@ export function registerRoutes(router, deps) {
   registerHealthRoutes(router, deps);
   registerAuthRoutes(router, deps);
   registerAccountRoutes(router, deps);
+  registerAdminRoutes(router, deps);
   registerAppRoutes(router, deps);
   registerClientRoutes(router, deps);
   registerAnswerRoutes(router, deps);
