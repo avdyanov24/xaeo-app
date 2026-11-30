@@ -45,12 +45,12 @@ const say = (id, text, kind = 'error') => {
 const limitedText = 'Too many attempts. Try again in 15 minutes.';
 
 async function main() {
-  const { user } = await api('/api/session');
+  const { user, workspace } = await api('/api/session');
   $('status').hidden = true;
   $('account-email').textContent = user.email;
   $('signin').hidden = false;
   $('data').hidden = false;
-  const owner = user.workspaceRole === 'owner';
+  const owner = workspace.role === 'owner';
   $('download-workspace').hidden = !owner;
   $('data-owner-note').hidden = owner;
 

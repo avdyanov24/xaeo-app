@@ -80,8 +80,8 @@ const rolePill = (role) =>
   el('span', { class: `role-pill ${role === 'owner' ? 'owner' : ''}` }, roleLabel(role));
 
 async function main() {
-  const { user, workspace } = await api('/api/session');
-  const owner = user.workspaceRole === 'owner';
+  const { workspace } = await api('/api/session');
+  const owner = workspace?.role === 'owner';
   if (workspace?.name) $('team-lead').textContent = `Who can open ${workspace.name}.`;
 
   async function load() {
