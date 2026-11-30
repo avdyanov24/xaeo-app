@@ -47,8 +47,9 @@ Xaeo is under active development. This list tracks what is in `main`:
 - [ ] Agency web app: clients, buyer questions, scans and answers
 - [x] Xo assistant and approvals: scripted replies, drafts with placeholders, owner approval and export
 - [x] Fixes and workspace settings: ranked fixes with status and a CSV handoff, agency brand and logo, time zone, workspace export, client deletion with a grace period
-- [ ] White-label client reports
-- [ ] Account, team and admin pages
+- [x] White-label client reports: fix and progress reports under the agency's brand, printed through the browser
+- [x] Account and team: password change, signing out other sessions, team and invitations with owner checks, workspace download and deletion with a grace period
+- [ ] Admin pages
 
 ## Architecture
 

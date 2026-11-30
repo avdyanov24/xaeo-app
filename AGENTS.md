@@ -93,7 +93,7 @@ src/
     http/           router, body parsing, response helpers, static files
     lib/            errors, logger, input validation
     db/             SQLite connection, migrations and seed steps
-    routes/         HTTP handlers (health, pages, accounts, clients, questions, scans, answers, engines, fixes, workspace settings, client deletion)
+    routes/         HTTP handlers (health, pages, accounts, clients, questions, scans, answers, engines, fixes, workspace settings, client deletion, reports, account, team)
     services/       business logic; services/engines for the engine interface, services/scans for the scan runner and state machine, services/fixes for fixes, the CSV and the sample fixes
     repositories/   SQL only
   web/              the browser UI, served as static files
@@ -104,7 +104,7 @@ tests/
 Dockerfile, compose.yaml    container build and local run
 ```
 
-Later milestones add Xo, fixes, reports and the admin area, so some folders hold only a README until then. Read the tree rather than trusting this list when in doubt.
+Later milestones add the admin area, so some folders hold only a README until then. Read the tree rather than trusting this list when in doubt.
 
 ## Commands
 
