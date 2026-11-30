@@ -67,6 +67,10 @@ The account page: serves `src/web/account.html`, where a signed-in person change
 
 The team page: serves `src/web/team.html`, which lists the members and, for an owner, the open invitations, an invite form and a remove button per member; a member can leave. It reads `GET /api/session` and `GET /api/app/team` and sends the browser to `/login?next=%2Fteam` when they answer `401`, so the HTML itself needs no session.
 
+### `GET /admin`
+
+The administrator page: serves `src/web/admin.html`, which lists the workspaces and accounts and has a form to invite an address into a workspace. It reads `GET /api/session` and sends the browser to `/login` when that answers `401` and to `/app` when the user is not an administrator, so the HTML itself needs no session. The data comes from the [administrator routes](#administrator), which check the role themselves.
+
 ### `GET /<path>` for files in `src/web`
 
 Any other `GET` or `HEAD` request outside `/api` is looked up in `src/web`, so `/ui/js/main.js`, `/ds/tokens/colors.css` and `/assets/wordmark-48.webp` are the files at the same path in that folder.
@@ -675,3 +679,27 @@ The approved draft as a file attachment, named after the client's domain (`llms.
 ### `POST /api/app/xo/cards/:id/dismiss` (signed in)
 
 "Not now" on a scan card in a chat. `:id` is the `cardId` the card carries (`card-12`). Answers `{ card }` with the card in its `dismissed` state. `409 card_not_open` when the card was already answered, `404` for a draft card or a card in another workspace.
+
+## Administrator
+
+These routes read across workspaces, so they are the one area outside the workspace scope. They need a session whose user has the `admin` role: `401` without a session and `403 forbidden` for everyone else. They return names, counts and dates, never a client's questions, answers or fixes.
+
+### `GET /api/admin/users` (admin)
+
+Every account, oldest first, as `{ "users": [{ "id", "name", "email", "role", "createdAt", "workspaceCount", "workspaceName" }] }`. `role` is `user` or `admin`; `workspaceName` is the workspace the person joins on sign-in, or `null` when they have none.
+
+### `GET /api/admin/workspaces` (admin)
+
+Every workspace, oldest first, as `{ "workspaces": [{ "id", "name", "createdAt", "memberCount", "clientCount", "deletionExecuteAfter" }] }`. `clientCount` leaves out archived clients; `deletionExecuteAfter` is the date the workspace will be deleted when an owner asked for it, otherwise `null`.
+
+### `GET /api/admin/workspaces/:id` (admin)
+
+One workspace as `{ "workspace": { ...the fields above, "members", "invitations" } }`. `members` and `invitations` have the shapes of [`GET /api/app/team`](#get-apiappteam-signed-in). `404 not_found` for an unknown id.
+
+### `GET /api/admin/invites` (admin)
+
+The open invitations of every workspace, newest first, as `{ "invitations": [{ "id", "workspaceId", "workspaceName", "email", "role", "createdAt" }] }`.
+
+### `POST /api/admin/invites` (admin)
+
+Invites an address into any workspace. Body: `{ "workspaceId", "email", "role" }`; `role` is `owner` or `member` (default `member`). The address is stored in lower case. `201` with `{ "invitation": { ...the fields above } }`. `404 not_found` when the workspace does not exist, `409 conflict` when that person is already a member or the address already has an open invitation, `422` for a missing or invalid field.

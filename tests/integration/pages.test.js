@@ -55,6 +55,19 @@ describe('page routes', () => {
     assert.match(script.headers['content-type'], /javascript/);
   });
 
+  it('serves the administrator page and the script it loads without a session', async (t) => {
+    const { request } = await startTestServer(t);
+    const page = await request('GET', '/admin');
+    assert.equal(page.status, 200);
+    assert.equal(page.headers['cache-control'], 'no-cache');
+    assert.match(page.body, /<script type="module" src="\/admin-page\.js\?v=1"><\/script>/);
+    // The page holds no data; the routes it calls answer 401 until someone signs in.
+    assert.equal((await request('GET', '/api/admin/users')).status, 401);
+    const script = await request('GET', '/admin-page.js');
+    assert.equal(script.status, 200);
+    assert.match(script.headers['content-type'], /javascript/);
+  });
+
   it('serves the app shell at /app as html that revalidates', async (t) => {
     const { request, signIn } = await startTestServer(t);
     const cookie = await signIn();

@@ -21,6 +21,8 @@ export function registerPageRoutes(router, { staticFiles, sessionHttp }) {
   router.get('/account', page('/account.html'));
   // The team page reads /api/session and /api/app/team the same way.
   router.get('/team', page('/team.html'));
+  // The administrator page reads /api/session, sends anyone who is not an admin to /app and the rest to /login.
+  router.get('/admin', page('/admin.html'));
   for (const name of ['login', 'signup'])
     router.get(`/${name}`, (ctx) =>
       signedIn(ctx) ? sendRedirect(ctx.res, '/app') : page(`/${name}.html`)(ctx),
