@@ -123,7 +123,7 @@ Ends the current session and clears the cookie. `204`, also when there was no se
 
 ## Account
 
-Your own sign-in settings. Both endpoints need a session.
+Your own sign-in settings, and for a workspace owner the data download and the deletion of the whole workspace. Every endpoint needs a session; the last four are for the workspace owner (`403 forbidden` for a member).
 
 ### `POST /api/account/password` (signed in)
 
@@ -132,6 +132,22 @@ Body: `{ "currentPassword", "newPassword" }`; the new password is 10 to 200 char
 ### `POST /api/account/sessions/revoke-others` (signed in)
 
 Ends every other session of this user, for example browsers where they forgot to sign out. `200` with `{ "ended": 2 }`.
+
+### `GET /api/account/export` (signed in, workspace owner)
+
+The same file as `GET /api/app/export`: the whole workspace as `xaeo-workspace-export.json`, without password hashes or session tokens.
+
+### `GET /api/account/deletion` (signed in, workspace owner)
+
+`{ "deletion": { "requestedAt", "executeAfter" } }`, or `{ "deletion": null }` when none is pending. Both are ISO timestamps.
+
+### `POST /api/account/deletion-request` (signed in, workspace owner)
+
+Schedules the deletion of the whole workspace seven days ahead and answers `{ deletion }` as above. Until then everything stays readable and usable. Asking again keeps the first date. After the date the workspace is deleted with its clients, scans, fixes, reports and team; accounts that belong to no other workspace are deleted too. The server checks for due deletions at start-up and every hour.
+
+### `POST /api/account/deletion-cancel` (signed in, workspace owner)
+
+Cancels a pending deletion and answers `{ "deletion": null }`. Safe to repeat.
 
 ## Team
 

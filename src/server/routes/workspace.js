@@ -77,15 +77,18 @@ export function registerWorkspaceRoutes(router, { sessionHttp, workspaceService,
   // Everything the workspace holds, as a download the owner can keep.
   router.get(
     '/api/app/export',
-    sessionHttp.requireOwner((ctx) => {
-      const body = JSON.stringify(exportWorkspace(db, ctx.session.workspace.id), null, 2);
-      ctx.res.writeHead(200, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': 'attachment; filename="xaeo-workspace-export.json"',
-        'Content-Length': Buffer.byteLength(body),
-        'Cache-Control': 'no-store',
-      });
-      ctx.res.end(ctx.req.method === 'HEAD' ? undefined : body);
-    }),
+    sessionHttp.requireOwner((ctx) => sendWorkspaceExport(ctx, db)),
   );
+}
+
+/** Answers with the workspace of the signed-in owner as a JSON download. */
+export function sendWorkspaceExport(ctx, db) {
+  const body = JSON.stringify(exportWorkspace(db, ctx.session.workspace.id), null, 2);
+  ctx.res.writeHead(200, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Disposition': 'attachment; filename="xaeo-workspace-export.json"',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store',
+  });
+  ctx.res.end(ctx.req.method === 'HEAD' ? undefined : body);
 }

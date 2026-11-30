@@ -22,11 +22,49 @@ async function twoSessions(request) {
   return { first, second: sessionCookie(login) };
 }
 
+/** An owner and a member of the same workspace; the member's own workspace is removed. */
+async function workspaceWithMember(t) {
+  const { request, db } = await startTestServer(t);
+  const owner = await request('POST', '/api/signup', { json: SIGNUP });
+  const ownerCookie = sessionCookie(owner);
+  const { workspace } = (await request('GET', '/api/app/me', { headers: { cookie: ownerCookie } }))
+    .json;
+  const other = await request('POST', '/api/signup', {
+    json: {
+      name: 'Max Member',
+      email: 'max@brightline.example',
+      password: SIGNUP.password,
+      workspaceName: 'Max own agency',
+    },
+  });
+  const memberId = other.json.user.id;
+  db.prepare('INSERT INTO memberships (workspace_id, user_id, role) VALUES (?, ?, ?)').run(
+    workspace.id,
+    memberId,
+    'member',
+  );
+  db.prepare('DELETE FROM memberships WHERE user_id = ? AND workspace_id <> ?').run(
+    memberId,
+    workspace.id,
+  );
+  const login = await request('POST', '/api/login', {
+    json: { email: 'max@brightline.example', password: SIGNUP.password },
+  });
+  return { request, db, ownerCookie, memberCookie: sessionCookie(login) };
+}
+
 describe('account API', () => {
-  it('both endpoints answer 401 without a session', async (t) => {
+  it('every endpoint answers 401 without a session', async (t) => {
     const { request } = await startTestServer(t);
-    for (const path of ['/api/account/password', '/api/account/sessions/revoke-others']) {
-      const res = await request('POST', path, { json: {} });
+    for (const [method, path] of [
+      ['POST', '/api/account/password'],
+      ['POST', '/api/account/sessions/revoke-others'],
+      ['GET', '/api/account/export'],
+      ['GET', '/api/account/deletion'],
+      ['POST', '/api/account/deletion-request'],
+      ['POST', '/api/account/deletion-cancel'],
+    ]) {
+      const res = await request(method, path, { json: method === 'POST' ? {} : undefined });
       assert.equal(res.status, 401, path);
     }
   });
@@ -109,5 +147,48 @@ describe('account API', () => {
       (await request('GET', '/api/session', { headers: { cookie: second } })).status,
       200,
     );
+  });
+
+  it('the owner downloads the workspace and a member gets 403', async (t) => {
+    const { request, ownerCookie, memberCookie } = await workspaceWithMember(t);
+    const res = await request('GET', '/api/account/export', { headers: { cookie: ownerCookie } });
+    assert.equal(res.status, 200);
+    assert.match(res.headers['content-disposition'], /attachment/);
+    assert.equal(res.json.workspace.name, 'Brightline Digital');
+    const denied = await request('GET', '/api/account/export', {
+      headers: { cookie: memberCookie },
+    });
+    assert.equal(denied.status, 403);
+  });
+
+  it('workspace deletion is asked, kept on repeat, cancelled, and owner only', async (t) => {
+    const { request, db, ownerCookie, memberCookie } = await workspaceWithMember(t);
+    const call = (method, path, cookie = ownerCookie) =>
+      request(method, `/api/account/${path}`, { headers: { cookie } });
+    assert.deepEqual((await call('GET', 'deletion')).json, { deletion: null });
+
+    const asked = await call('POST', 'deletion-request');
+    assert.equal(asked.status, 200);
+    const { requestedAt, executeAfter } = asked.json.deletion;
+    assert.ok(Date.parse(executeAfter) > Date.parse(requestedAt));
+    assert.deepEqual((await call('POST', 'deletion-request')).json.deletion, asked.json.deletion);
+    assert.deepEqual((await call('GET', 'deletion')).json.deletion, asked.json.deletion);
+    // The workspace is still there and usable while the grace period runs.
+    assert.equal(
+      db.prepare('SELECT COUNT(*) AS n FROM workspaces WHERE name = ?').get('Brightline Digital').n,
+      1,
+    );
+
+    for (const [method, path] of [
+      ['GET', 'deletion'],
+      ['POST', 'deletion-request'],
+      ['POST', 'deletion-cancel'],
+    ]) {
+      assert.equal((await call(method, path, memberCookie)).status, 403, path);
+    }
+
+    assert.deepEqual((await call('POST', 'deletion-cancel')).json, { deletion: null });
+    assert.deepEqual((await call('POST', 'deletion-cancel')).json, { deletion: null });
+    assert.deepEqual((await call('GET', 'deletion')).json, { deletion: null });
   });
 });

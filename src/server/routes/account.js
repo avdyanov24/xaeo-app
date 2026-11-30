@@ -2,14 +2,21 @@ import { readJson } from '../http/body.js';
 import { HttpError, tooManyRequests } from '../lib/errors.js';
 import { validate } from '../lib/validate.js';
 import { checkNewPassword } from './auth.js';
+import { sendWorkspaceExport } from './workspace.js';
 
 const CHANGE_PASSWORD = {
   currentPassword: { type: 'raw', required: true },
   newPassword: { type: 'raw', required: true },
 };
 
-/** The signed-in person's own sign-in settings: password and other browsers' sessions. */
-export function registerAccountRoutes(router, { auth, sessionHttp, loginLimiter }) {
+/**
+ * The signed-in person's own account: sign-in settings (password, other browsers' sessions) and,
+ * for a workspace owner, the data download and the deletion of the whole workspace.
+ */
+export function registerAccountRoutes(
+  router,
+  { auth, sessionHttp, loginLimiter, db, lifecycleService },
+) {
   router.post(
     '/api/account/password',
     sessionHttp.requireUser(async (ctx) => {
@@ -41,5 +48,31 @@ export function registerAccountRoutes(router, { auth, sessionHttp, loginLimiter 
     sessionHttp.requireUser((ctx) => ({
       ended: auth.revokeOtherSessions(ctx.session.user.id, sessionHttp.readToken(ctx.req)),
     })),
+  );
+
+  // The same file as /api/app/export; the account page and the settings view both link here.
+  router.get(
+    '/api/account/export',
+    sessionHttp.requireOwner((ctx) => sendWorkspaceExport(ctx, db)),
+  );
+
+  // Deleting the workspace waits seven days, like deleting a client, so a mistake can be undone.
+  router.get(
+    '/api/account/deletion',
+    sessionHttp.requireOwner((ctx) =>
+      lifecycleService.getWorkspaceDeletion(ctx.session.workspace.id),
+    ),
+  );
+  router.post(
+    '/api/account/deletion-request',
+    sessionHttp.requireOwner((ctx) =>
+      lifecycleService.requestWorkspaceDeletion(ctx.session.workspace.id),
+    ),
+  );
+  router.post(
+    '/api/account/deletion-cancel',
+    sessionHttp.requireOwner((ctx) =>
+      lifecycleService.cancelWorkspaceDeletion(ctx.session.workspace.id),
+    ),
   );
 }
