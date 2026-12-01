@@ -8,6 +8,7 @@ import {
   GIF_WIDTH,
   gifArgs,
   mp4Args,
+  assemble,
   runFfmpeg,
 } from '../../scripts/lib/walkthrough-video.js';
 
@@ -60,6 +61,25 @@ test('runFfmpeg rejects with the exit code when ffmpeg fails', async (t) => {
   t.after(ffmpeg.restore);
   process.env.FFMPEG_EXIT = '3';
   await assert.rejects(runFfmpeg(['-y']), { message: 'ffmpeg exited with 3' });
+});
+
+test('assemble builds the GIF first, then the MP4, and returns both paths', async (t) => {
+  const ffmpeg = useFfmpeg({ mode: 'fake' });
+  t.after(ffmpeg.restore);
+  const result = await assemble({ framesDir: '/frames', outDir: '/out', fps: 8 });
+  assert.deepEqual(result, { gif: '/out/walkthrough.gif', mp4: '/out/walkthrough.mp4' });
+  const calls = readFileSync(ffmpeg.logFile, 'utf8').trim().split('\n');
+  assert.equal(calls.length, 2);
+  assert.match(calls[0], /-framerate 8 .* \/out\/walkthrough\.gif$/);
+  assert.match(calls[1], /-framerate 8 .* \/out\/walkthrough\.mp4$/);
+});
+
+test('assemble stops after the GIF when ffmpeg fails', async (t) => {
+  const ffmpeg = useFfmpeg({ mode: 'fake' });
+  t.after(ffmpeg.restore);
+  process.env.FFMPEG_EXIT = '1';
+  await assert.rejects(assemble({ framesDir: '/frames', outDir: '/out', fps: 8 }), /exited with 1/);
+  assert.equal(readFileSync(ffmpeg.logFile, 'utf8').trim().split('\n').length, 1);
 });
 
 test('runFfmpeg names ffmpeg in the error when it is not installed', async (t) => {
