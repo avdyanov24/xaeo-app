@@ -85,6 +85,18 @@ describe('validate rule types', () => {
     assert.equal(issuesOf(rules, { status: 'later' })[0].message, 'must be one of: open, done');
   });
 
+  it('accepts a trimmed email address and names the format when it is wrong', () => {
+    const rules = { email: { type: 'email', required: true } };
+    assert.deepEqual(validate(rules, { email: '  owner@brightline.test ' }), {
+      email: 'owner@brightline.test',
+    });
+    for (const email of ['owner', 'owner@', '@brightline.test', 'own er@brightline.test']) {
+      assert.deepEqual(issuesOf(rules, { email }), [
+        { field: 'email', message: 'must be an email address' },
+      ]);
+    }
+  });
+
   it('treats an empty string as missing', () => {
     const rules = { name: { type: 'string', required: true } };
     assert.deepEqual(issuesOf(rules, { name: '   ' }), [{ field: 'name', message: 'is required' }]);
