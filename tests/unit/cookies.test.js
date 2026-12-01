@@ -26,4 +26,17 @@ describe('cookies', () => {
       's=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict',
     );
   });
+
+  it('rounds a fractional Max-Age down and honours path and httpOnly overrides', () => {
+    assert.equal(
+      serializeCookie('s', 'v', { maxAgeSeconds: 59.9, httpOnly: false, path: '/app' }),
+      's=v; Path=/app; Max-Age=59; SameSite=Lax',
+    );
+  });
+
+  it('percent-encodes characters that would break the header', () => {
+    const header = serializeCookie('s', 'a;b,c=d');
+    assert.equal(header.split('; ')[0], 's=a%3Bb%2Cc%3Dd');
+    assert.deepEqual(parseCookies(header.split('; ')[0]), { s: 'a;b,c=d' });
+  });
 });
