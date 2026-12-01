@@ -62,6 +62,15 @@ describe('buildStats', () => {
     ]);
   });
 
+  it('counts zero for an engine that a scan has no answers from', () => {
+    const [chatgptOnly] = scanRows(1, 1, '2026-11-25T10:00:00Z', { chatgpt: 2 });
+    const stats = buildStats([chatgptOnly], NOW);
+    assert.deepEqual(stats.byEngine, [
+      { id: 'chatgpt', name: 'ChatGPT', ok: 5, mentioned: 2 },
+      { id: 'claude', name: 'Claude', ok: 0, mentioned: 0 },
+    ]);
+  });
+
   it('gives a previous total only when every client has an earlier scan', () => {
     const one = [
       ...scanRows(1, 1, '2026-11-20T10:00:00Z', { claude: 1 }),
