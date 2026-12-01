@@ -36,7 +36,7 @@ Liveness check, used by the Docker health check and CI.
 HTTP/1.1 200 OK
 Content-Type: application/json; charset=utf-8
 
-{ "status": "ok", "version": "0.1.0", "uptimeSeconds": 42 }
+{ "status": "ok", "version": "1.0.0", "uptimeSeconds": 42 }
 ```
 
 ## Pages and static files
