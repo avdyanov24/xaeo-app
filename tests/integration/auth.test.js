@@ -162,4 +162,24 @@ describe('auth API', () => {
     assert.equal((await attempt(SIGNUP.password)).status, 200);
     for (let i = 0; i < 4; i += 1) assert.equal((await attempt('wrong password')).status, 401);
   });
+
+  it('login accepts the email in any letter case and with spaces around it', async (t) => {
+    const { request } = await startTestServer(t);
+    await signUp(request);
+    const res = await request('POST', '/api/login', {
+      json: { email: '  Alex@BRIGHTLINE.example ', password: SIGNUP.password },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.json.user.email, SIGNUP.email);
+  });
+
+  it('counts wrong passwords for one email together, whatever its letter case', async (t) => {
+    const { request } = await startTestServer(t);
+    await signUp(request);
+    const attempt = (email) =>
+      request('POST', '/api/login', { json: { email, password: 'wrong password' } });
+    const spellings = ['alex@brightline.example', 'ALEX@brightline.example'];
+    for (let i = 0; i < 5; i += 1) await attempt(spellings[i % 2]);
+    assert.equal((await attempt('Alex@Brightline.example')).status, 429);
+  });
 });
