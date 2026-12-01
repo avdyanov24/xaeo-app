@@ -85,6 +85,39 @@ describe('validate rule types', () => {
     assert.equal(issuesOf(rules, { status: 'later' })[0].message, 'must be one of: open, done');
   });
 
+  it('accepts a trimmed email address and names the format when it is wrong', () => {
+    const rules = { email: { type: 'email', required: true } };
+    assert.deepEqual(validate(rules, { email: '  owner@brightline.test ' }), {
+      email: 'owner@brightline.test',
+    });
+    for (const email of ['owner', 'owner@', '@brightline.test', 'own er@brightline.test']) {
+      assert.deepEqual(issuesOf(rules, { email }), [
+        { field: 'email', message: 'must be an email address' },
+      ]);
+    }
+  });
+
+  it('keeps zero and false as provided values rather than missing ones', () => {
+    const rules = {
+      offset: { type: 'integer', min: 0, default: 10 },
+      archived: { type: 'boolean', required: true },
+    };
+    assert.deepEqual(validate(rules, { offset: 0, archived: false }), {
+      offset: 0,
+      archived: false,
+    });
+    assert.deepEqual(validate(rules, { offset: '0', archived: false }).offset, 0);
+  });
+
+  it('rejects integer strings that carry a decimal point, text or an exponent', () => {
+    const rules = { limit: { type: 'integer' } };
+    for (const limit of ['1.5', '12abc', '1e3']) {
+      assert.deepEqual(issuesOf(rules, { limit }), [
+        { field: 'limit', message: 'must be an integer' },
+      ]);
+    }
+  });
+
   it('treats an empty string as missing', () => {
     const rules = { name: { type: 'string', required: true } };
     assert.deepEqual(issuesOf(rules, { name: '   ' }), [{ field: 'name', message: 'is required' }]);
