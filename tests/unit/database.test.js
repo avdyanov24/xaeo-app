@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openDatabase, transaction } from '../../src/server/db/database.js';
 import { runMigrations } from '../../src/server/db/migrate.js';
@@ -181,6 +184,24 @@ describe('database', () => {
       db.prepare('SELECT count(*) AS n FROM schema_migrations WHERE version = 902').get().n,
       0,
     );
+  });
+
+  it('creates the folder for a database file and enforces foreign keys on it', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'xaeo-db-'));
+    const db = openDatabase(join(dir, 'nested', 'xaeo.db'));
+    try {
+      assert.ok(existsSync(join(dir, 'nested', 'xaeo.db')));
+      assert.equal(db.prepare('PRAGMA foreign_keys').get().foreign_keys, 1);
+      assert.equal(db.prepare('PRAGMA journal_mode').get().journal_mode, 'wal');
+      assert.throws(() =>
+        db
+          .prepare('INSERT INTO memberships (workspace_id, user_id, role) VALUES (?, ?, ?)')
+          .run(999, 999, 'owner'),
+      );
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('transaction commits on success and rolls back on error', () => {

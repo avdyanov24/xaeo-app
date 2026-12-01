@@ -4,6 +4,10 @@ import { validate } from '../lib/validate.js';
 
 const EMAIL = { type: 'email', required: true, max: 254 };
 
+/** Length rules for a new password; the same limits apply at sign-up and when changing it. */
+export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MAX_LENGTH = 200;
+
 const SIGNUP = {
   name: { type: 'string', required: true, min: 1, max: 100 },
   email: EMAIL,
@@ -68,7 +72,9 @@ const sessionBody = ({ user, workspace }) => ({ user, workspace });
 export function checkNewPassword(password, field = 'password') {
   let message;
   if (typeof password !== 'string') message = 'must be a string';
-  else if (password.length < 10) message = 'must be at least 10 characters';
-  else if (password.length > 200) message = 'must be at most 200 characters';
+  else if (password.length < PASSWORD_MIN_LENGTH)
+    message = `must be at least ${PASSWORD_MIN_LENGTH} characters`;
+  else if (password.length > PASSWORD_MAX_LENGTH)
+    message = `must be at most ${PASSWORD_MAX_LENGTH} characters`;
   if (message) throw validationFailed([{ field, message }]);
 }

@@ -35,10 +35,27 @@ describe('password hashing', () => {
     }
   });
 
+  it('rejects a hash whose key is the wrong length instead of comparing it', async () => {
+    const hash = await hashPassword('pw', { N: 1024, r: 8, p: 1 });
+    const parts = hash.split('$');
+    parts[5] = parts[5].slice(0, -4);
+    assert.equal(await verifyPassword('pw', parts.join('$')), false);
+  });
+
   it('flags hashes made with weaker parameters for rehashing', async () => {
     const weak = await hashPassword('pw', { N: 1024, r: 8, p: 1 });
     assert.equal(await verifyPassword('pw', weak), true);
     assert.equal(needsRehash(weak), true);
     assert.equal(needsRehash(await hashPassword('pw')), false);
+  });
+
+  it('flags a hash for rehashing when only r or p is weaker, or when it is not a scrypt hash', async () => {
+    const current = (await hashPassword('pw')).split('$');
+    const withParams = (index, value) => current.map((part, i) => (i === index ? value : part));
+    assert.equal(needsRehash(withParams(2, 4).join('$')), true, 'weaker r');
+    assert.equal(needsRehash(withParams(3, 0).join('$')), true, 'weaker p');
+    assert.equal(needsRehash(withParams(1, 2 ** 16).join('$')), false, 'stronger N is kept');
+    assert.equal(needsRehash('bcrypt$12$x'), true);
+    assert.equal(needsRehash(undefined), true);
   });
 });

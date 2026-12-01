@@ -6,6 +6,7 @@ import { createAuthService, hashToken } from '../../src/server/services/auth-ser
 import {
   updatePasswordHash,
   findUserByEmail,
+  insertUser,
 } from '../../src/server/repositories/user-repository.js';
 
 const ALEX = {
@@ -69,6 +70,23 @@ describe('auth service', () => {
     await assert.rejects(auth.login({ email: 'nobody@example.com', password: 'x' }), expected);
   });
 
+  it('login refuses an account that belongs to no workspace and starts no session', async () => {
+    const userId = insertUser(db, {
+      email: 'orphan@brightline.example',
+      name: 'Orphan',
+      passwordHash: await hashPassword(ALEX.password),
+    });
+    await assert.rejects(
+      auth.login({ email: 'orphan@brightline.example', password: ALEX.password }),
+      {
+        status: 401,
+        message: 'This account is not part of any workspace.',
+      },
+    );
+    const sessionCount = db.prepare('SELECT count(*) AS n FROM sessions WHERE user_id = ?');
+    assert.equal(sessionCount.get(userId).n, 0);
+  });
+
   it('upgrades a weak password hash on login', async () => {
     await auth.signup(ALEX);
     const user = findUserByEmail(db, ALEX.email);
@@ -90,6 +108,13 @@ describe('auth service', () => {
     clock.now += 60_000;
     assert.equal(auth.getSession(token), null);
     assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0);
+  });
+
+  it('a session is still valid up to the last millisecond before it expires', async () => {
+    const { token } = await auth.signup(ALEX);
+    clock.now += 59_999;
+    assert.ok(auth.getSession(token));
+    assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 1);
   });
 
   it('a session stops working when the membership is removed', async () => {
@@ -140,6 +165,19 @@ describe('auth service', () => {
         (error) => error.status === 422 && error.details.issues[0].field === 'currentPassword',
       );
       await auth.login({ email: ALEX.email, password: ALEX.password });
+    });
+
+    it('rejects a user that no longer exists without throwing a server error', async () => {
+      const { token, session } = await auth.signup(ALEX);
+      await assert.rejects(
+        auth.changePassword({
+          userId: session.user.id + 100,
+          token,
+          currentPassword: ALEX.password,
+          newPassword: NEW_PASSWORD,
+        }),
+        (error) => error.status === 422 && error.details.issues[0].field === 'currentPassword',
+      );
     });
 
     it('revokeOtherSessions keeps the current session and other users untouched', async () => {

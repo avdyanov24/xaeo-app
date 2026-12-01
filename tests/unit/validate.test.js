@@ -118,6 +118,19 @@ describe('validate rule types', () => {
     }
   });
 
+  it('names the wrong type for strings and booleans sent as another type', () => {
+    const rules = {
+      name: { type: 'string' },
+      email: { type: 'email' },
+      archived: { type: 'boolean' },
+    };
+    assert.deepEqual(issuesOf(rules, { name: 42, email: ['a@b.co'], archived: 'true' }), [
+      { field: 'name', message: 'must be a string' },
+      { field: 'email', message: 'must be a string' },
+      { field: 'archived', message: 'must be true or false' },
+    ]);
+  });
+
   it('treats an empty string as missing', () => {
     const rules = { name: { type: 'string', required: true } };
     assert.deepEqual(issuesOf(rules, { name: '   ' }), [{ field: 'name', message: 'is required' }]);
