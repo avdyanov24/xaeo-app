@@ -1,6 +1,6 @@
 {
   "name": "xaeo-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Xaeo shows marketing agencies how their clients appear in AI answers, and helps them fix it.",
   "private": true,
   "type": "module",
