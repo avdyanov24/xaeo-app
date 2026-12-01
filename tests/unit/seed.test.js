@@ -37,6 +37,18 @@ describe('seed data', () => {
     assert.equal(db.prepare('SELECT count(*) AS n FROM workspaces').get().n, 1);
   });
 
+  it('adds only the account that is missing, to the workspace that already exists', async () => {
+    const db = openDatabase(':memory:');
+    await runSeeds(db);
+    db.prepare('DELETE FROM users WHERE email = ?').run('admin@brightline.test');
+
+    const created = await runSeeds(db);
+    assert.deepEqual(created.accounts, ['admin@brightline.test']);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM users').get().n, 2);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM workspaces').get().n, 1);
+    assert.equal(db.prepare('SELECT count(*) AS n FROM memberships').get().n, 2);
+  });
+
   it('uses .test addresses and passwords long enough for signup rules', () => {
     for (const account of SEED_ACCOUNTS) {
       assert.match(account.email, /@[a-z]+\.test$/);
