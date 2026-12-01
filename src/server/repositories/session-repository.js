@@ -10,6 +10,13 @@ export function insertSession(db, { tokenHash, userId, workspaceId, expiresAt })
 /**
  * Loads a session with its user and workspace. The join on memberships means a
  * session stops working as soon as the user is removed from the workspace.
+ * An expired session is still returned: checking `expiresAt` is the auth service's job.
+ * @param {string} tokenHash SHA-256 hex digest of the session token
+ * @returns {{
+ *   expiresAt: string,
+ *   user: { id: number, email: string, name: string, role: string },
+ *   workspace: { id: number, name: string, role: string },
+ * } | undefined} `user.role` is user or admin; `workspace.role` is owner or member
  */
 export function findSession(db, tokenHash) {
   const row = db

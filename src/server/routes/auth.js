@@ -22,7 +22,15 @@ const LOGIN = {
   password: { type: 'raw', required: true },
 };
 
-/** Sign-up, sign-in, sign-out and the current session. */
+/**
+ * Sign-up, sign-in, sign-out and the current session.
+ * @param {ReturnType<import('../http/router.js').createRouter>} router
+ * @param {{
+ *   auth: ReturnType<import('../services/auth-service.js').createAuthService>,
+ *   sessionHttp: ReturnType<import('../http/session.js').createSessionHttp>,
+ *   loginLimiter: ReturnType<import('../lib/rate-limit.js').createFailureLimiter>,
+ * }} deps
+ */
 export function registerAuthRoutes(router, { auth, sessionHttp, loginLimiter }) {
   router.post('/api/signup', async (ctx) => {
     const input = validate(SIGNUP, await readJson(ctx.req));
