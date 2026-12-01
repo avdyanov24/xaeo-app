@@ -4,7 +4,12 @@ import { transaction } from './database.js';
 const MIGRATIONS_DIR = new URL('./migrations/', import.meta.url);
 const FILE_NAME = /^(\d{3})_[a-z0-9_]+\.sql$/;
 
-/** Lists migration files in order as `{ version, name, sql }`. */
+/**
+ * Lists migration files in order as `{ version, name, sql }`.
+ * @param {URL} [dir] folder to read; defaults to `./migrations/` next to this file
+ * @returns {{ version: number, name: string, sql: string }[]}
+ * @throws {Error} when a `.sql` file name does not look like `001_name.sql`
+ */
 export function loadMigrations(dir = MIGRATIONS_DIR) {
   return readdirSync(dir)
     .filter((name) => name.endsWith('.sql'))
@@ -20,6 +25,7 @@ export function loadMigrations(dir = MIGRATIONS_DIR) {
  * Applies every migration that has not run yet, each in its own transaction,
  * and records it in `schema_migrations`. Safe to call on every start.
  * @param {import('node:sqlite').DatabaseSync} db
+ * @param {{ version: number, name: string, sql: string }[]} [migrations] defaults to every file on disk
  * @returns {string[]} names of the migrations applied by this call
  */
 export function runMigrations(db, migrations = loadMigrations()) {
