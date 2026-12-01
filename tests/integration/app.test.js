@@ -43,3 +43,32 @@ describe('HTTP app', () => {
     assert.equal(res.json.error.code, 'method_not_allowed');
   });
 });
+
+describe('HTTP app: request bodies', () => {
+  const json = { 'content-type': 'application/json' };
+
+  it('answers 400 for a body that is not valid JSON', async (t) => {
+    const { request } = await startTestServer(t);
+    const res = await request('POST', '/api/login', { body: '{"email":', headers: json });
+    assert.equal(res.status, 400);
+    assert.equal(res.json.error.code, 'bad_request');
+  });
+
+  it('answers 415 for a body that is not sent as JSON', async (t) => {
+    const { request } = await startTestServer(t);
+    const res = await request('POST', '/api/login', {
+      body: 'email=a%40b.test',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    });
+    assert.equal(res.status, 415);
+    assert.equal(res.json.error.code, 'unsupported_media_type');
+  });
+
+  it('answers 413 for a body over the size limit', async (t) => {
+    const { request } = await startTestServer(t);
+    const body = JSON.stringify({ email: 'a@b.test', password: 'x'.repeat(200 * 1024) });
+    const res = await request('POST', '/api/login', { body, headers: json });
+    assert.equal(res.status, 413);
+    assert.equal(res.json.error.code, 'payload_too_large');
+  });
+});
