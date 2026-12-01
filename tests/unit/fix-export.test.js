@@ -69,6 +69,11 @@ describe('fix CSV export', () => {
     assert.equal(service.csv(ws, clientId).filename, 'Odd nameX yz fixes.csv');
   });
 
+  it('names the file "Client fixes.csv" when nothing in the client name is safe to keep', () => {
+    db.prepare("UPDATE clients SET name = '***' WHERE id = ?").run(clientId);
+    assert.equal(service.csv(ws, clientId).filename, 'Client fixes.csv');
+  });
+
   it('defuses a title that a spreadsheet would run as a formula', () => {
     fixes.insertFix(db, {
       workspaceId: ws,
