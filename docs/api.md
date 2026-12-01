@@ -87,7 +87,7 @@ Other methods on a file path return `404`, and on a page route `405` with `Allow
 
 ## Authentication
 
-Signing up or in sets an `xaeo_session` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production). Browsers send it automatically; endpoints marked **signed in** return 401 without it.
+Signing up or in sets an `xaeo_session` cookie (`HttpOnly`, `SameSite=Lax`, `Secure` in production). The cookie lasts as long as the session, 14 days by default (`SESSION_TTL_DAYS`, 1 to 90). Browsers send it automatically; endpoints marked **signed in** return 401 without it, and also once the session has expired or the user has left the workspace.
 
 The session body returned by these endpoints:
 
