@@ -48,4 +48,14 @@ describe('password hashing', () => {
     assert.equal(needsRehash(weak), true);
     assert.equal(needsRehash(await hashPassword('pw')), false);
   });
+
+  it('flags a hash for rehashing when only r or p is weaker, or when it is not a scrypt hash', async () => {
+    const current = (await hashPassword('pw')).split('$');
+    const withParams = (index, value) => current.map((part, i) => (i === index ? value : part));
+    assert.equal(needsRehash(withParams(2, 4).join('$')), true, 'weaker r');
+    assert.equal(needsRehash(withParams(3, 0).join('$')), true, 'weaker p');
+    assert.equal(needsRehash(withParams(1, 2 ** 16).join('$')), false, 'stronger N is kept');
+    assert.equal(needsRehash('bcrypt$12$x'), true);
+    assert.equal(needsRehash(undefined), true);
+  });
 });
