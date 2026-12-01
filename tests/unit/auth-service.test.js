@@ -167,6 +167,19 @@ describe('auth service', () => {
       await auth.login({ email: ALEX.email, password: ALEX.password });
     });
 
+    it('rejects a user that no longer exists without throwing a server error', async () => {
+      const { token, session } = await auth.signup(ALEX);
+      await assert.rejects(
+        auth.changePassword({
+          userId: session.user.id + 100,
+          token,
+          currentPassword: ALEX.password,
+          newPassword: NEW_PASSWORD,
+        }),
+        (error) => error.status === 422 && error.details.issues[0].field === 'currentPassword',
+      );
+    });
+
     it('revokeOtherSessions keeps the current session and other users untouched', async () => {
       const mine = await auth.signup(ALEX);
       await auth.login({ email: ALEX.email, password: ALEX.password });
