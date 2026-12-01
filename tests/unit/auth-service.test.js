@@ -6,6 +6,7 @@ import { createAuthService, hashToken } from '../../src/server/services/auth-ser
 import {
   updatePasswordHash,
   findUserByEmail,
+  insertUser,
 } from '../../src/server/repositories/user-repository.js';
 
 const ALEX = {
@@ -67,6 +68,23 @@ describe('auth service', () => {
     const expected = { status: 401, message: 'Email or password is incorrect.' };
     await assert.rejects(auth.login({ email: ALEX.email, password: 'wrong password!' }), expected);
     await assert.rejects(auth.login({ email: 'nobody@example.com', password: 'x' }), expected);
+  });
+
+  it('login refuses an account that belongs to no workspace and starts no session', async () => {
+    const userId = insertUser(db, {
+      email: 'orphan@brightline.example',
+      name: 'Orphan',
+      passwordHash: await hashPassword(ALEX.password),
+    });
+    await assert.rejects(
+      auth.login({ email: 'orphan@brightline.example', password: ALEX.password }),
+      {
+        status: 401,
+        message: 'This account is not part of any workspace.',
+      },
+    );
+    const sessionCount = db.prepare('SELECT count(*) AS n FROM sessions WHERE user_id = ?');
+    assert.equal(sessionCount.get(userId).n, 0);
   });
 
   it('upgrades a weak password hash on login', async () => {
