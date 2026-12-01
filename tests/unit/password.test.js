@@ -42,6 +42,23 @@ describe('password hashing', () => {
     assert.equal(await verifyPassword('pw', parts.join('$')), false);
   });
 
+  it('returns false for scrypt parameters node:crypto would reject or that would exhaust memory', async () => {
+    const key = Buffer.alloc(64).toString('base64url');
+    const salt = Buffer.from('salt').toString('base64url');
+    const withParams = (N, r, p) => ['scrypt', N, r, p, salt, key].join('$');
+    for (const stored of [
+      withParams(3, 8, 1), // N is not a power of two
+      withParams(-1, 8, 1),
+      withParams(1, 8, 1), // N must be above 1
+      withParams(2 ** 30, 8, 1), // would allocate gigabytes
+      withParams(1024, 0, 1),
+      withParams(1024, 8, 0),
+      withParams(1024, 8, 1e6),
+    ]) {
+      assert.equal(await verifyPassword('anything', stored), false);
+    }
+  });
+
   it('flags hashes made with weaker parameters for rehashing', async () => {
     const weak = await hashPassword('pw', { N: 1024, r: 8, p: 1 });
     assert.equal(await verifyPassword('pw', weak), true);
