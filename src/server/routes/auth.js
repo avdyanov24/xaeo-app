@@ -1,6 +1,7 @@
 import { readJson } from '../http/body.js';
 import { HttpError, tooManyRequests, unauthorized, validationFailed } from '../lib/errors.js';
 import { validate } from '../lib/validate.js';
+import { INVALID_CREDENTIALS } from '../services/auth-service.js';
 
 const EMAIL = { type: 'email', required: true, max: 254 };
 
@@ -21,7 +22,15 @@ const LOGIN = {
   password: { type: 'raw', required: true },
 };
 
-/** Sign-up, sign-in, sign-out and the current session. */
+/**
+ * Sign-up, sign-in, sign-out and the current session.
+ * @param {ReturnType<import('../http/router.js').createRouter>} router
+ * @param {{
+ *   auth: ReturnType<import('../services/auth-service.js').createAuthService>,
+ *   sessionHttp: ReturnType<import('../http/session.js').createSessionHttp>,
+ *   loginLimiter: ReturnType<import('../lib/rate-limit.js').createFailureLimiter>,
+ * }} deps
+ */
 export function registerAuthRoutes(router, { auth, sessionHttp, loginLimiter }) {
   router.post('/api/signup', async (ctx) => {
     const input = validate(SIGNUP, await readJson(ctx.req));
@@ -41,7 +50,7 @@ export function registerAuthRoutes(router, { auth, sessionHttp, loginLimiter }) 
 
     let result;
     try {
-      if (typeof input.password !== 'string') throw unauthorized('Email or password is incorrect.');
+      if (typeof input.password !== 'string') throw unauthorized(INVALID_CREDENTIALS);
       result = await auth.login(input);
     } catch (error) {
       if (error instanceof HttpError && error.status === 401) loginLimiter.recordFailure(limitKey);

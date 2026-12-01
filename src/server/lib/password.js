@@ -11,6 +11,18 @@ const KEY_LENGTH = 64;
 const SALT_LENGTH = 16;
 const PREFIX = 'scrypt';
 
+// Limits for the parameters read back from a stored hash. node:crypto throws for an N that is not a
+// power of two, and a huge N would allocate gigabytes, so anything outside these bounds is treated
+// as a malformed hash instead of being handed to scrypt.
+const MAX_N = 2 ** 18;
+const MAX_R = 16;
+const MAX_P = 16;
+
+const isPowerOfTwo = (n) => Number.isInteger(n) && n > 1 && (n & (n - 1)) === 0;
+const inRange = (value, max) => Number.isInteger(value) && value >= 1 && value <= max;
+const paramsAreUsable = ({ N, r, p }) =>
+  isPowerOfTwo(N) && N <= MAX_N && inRange(r, MAX_R) && inRange(p, MAX_P);
+
 const options = ({ N, r, p }) => ({ N, r, p, maxmem: 128 * N * r * 2 });
 
 /**
@@ -41,7 +53,7 @@ export async function verifyPassword(password, stored) {
   const parts = typeof stored === 'string' ? stored.split('$') : [];
   if (parts.length !== 6 || parts[0] !== PREFIX) return false;
   const [N, r, p] = parts.slice(1, 4).map(Number);
-  if (![N, r, p].every(Number.isInteger)) return false;
+  if (!paramsAreUsable({ N, r, p })) return false;
   const salt = Buffer.from(parts[4], 'base64url');
   const expected = Buffer.from(parts[5], 'base64url');
   if (expected.length !== KEY_LENGTH) return false;
