@@ -7,7 +7,8 @@ import * as users from '../repositories/user-repository.js';
 import * as workspaces from '../repositories/workspace-repository.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const INVALID_CREDENTIALS = 'Email or password is incorrect.';
+/** One message for every failed sign-in, so a response never says which part was wrong. */
+export const INVALID_CREDENTIALS = 'Email or password is incorrect.';
 
 /** The browser keeps the raw token; the database keeps only this hash. */
 export const hashToken = (token) => createHash('sha256').update(token).digest('hex');
