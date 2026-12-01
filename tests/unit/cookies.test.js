@@ -12,6 +12,15 @@ describe('cookies', () => {
     assert.deepEqual(parseCookies(undefined), {});
   });
 
+  it('returns nothing for an empty or whitespace-only header', () => {
+    assert.deepEqual(parseCookies(''), {});
+    assert.deepEqual(parseCookies('   ;  ; '), {});
+  });
+
+  it('trims spaces around names and values', () => {
+    assert.deepEqual(parseCookies('  a = 1 ;b=  two  '), { a: '1', b: 'two' });
+  });
+
   it('keeps an equals sign inside a cookie value', () => {
     assert.deepEqual(parseCookies('token=abc==; other=1'), { token: 'abc==', other: '1' });
   });
