@@ -63,7 +63,7 @@ To regenerate them, set `CHROME_BIN` to a Chrome or Chromium executable and run 
 
 ## Project status
 
-Xaeo is under active development. This list tracks what is in `main`:
+Version 1.0.0 covers every area below; see the [changelog](CHANGELOG.md) for what changes next. Each box is ticked when its area is in `main`:
 
 - [x] HTTP server with routing, input validation, a consistent JSON error format and a health check
 - [x] CI: lint, formatting, tests on Node.js 22 and 24, Docker image build and smoke test
@@ -75,6 +75,7 @@ Xaeo is under active development. This list tracks what is in `main`:
 - [x] White-label client reports: fix and progress reports under the agency's brand, printed through the browser
 - [x] Account and team: password change, signing out other sessions, team and invitations with owner checks, workspace download and deletion with a grace period
 - [x] Admin pages: workspaces, accounts and invitations for administrators
+- [x] Documentation: user guide, screenshots, a recorded walkthrough, architecture notes and the complete HTTP API reference
 
 ## Architecture
 
@@ -188,7 +189,7 @@ Tests use the built-in Node.js test runner. Unit tests in `tests/unit` cover sin
 │       ├── db/           SQLite connection, migrations and seed data
 │       ├── http/         router, JSON body parsing, response helpers, static files
 │       ├── routes/       HTTP handlers, one module per area
-│       ├── services/     business logic
+│       ├── services/     business logic (engines, scans, fixes and xo have their own folders)
 │       ├── repositories/ SQL access
 │       ├── lib/          errors, logger, password hashing, rate limit, validation
 │       ├── app.js        builds the request handler
