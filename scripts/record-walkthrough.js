@@ -24,7 +24,12 @@ const user = { email: 'user@brightline.test', password: 'brightline-user-1' };
 const FRAME_MS = 100;
 const VIEWPORT = { width: 1280, height: 720 };
 
-/** Runs `node <args>` in the project folder and resolves when it exits with 0. */
+/**
+ * Runs `node <args>` in the project folder and resolves when it exits with 0.
+ * @param {string[]} args
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {Promise<void>}
+ */
 function runNode(args, env) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { cwd: root, env, stdio: 'inherit' });
@@ -35,7 +40,12 @@ function runNode(args, env) {
   });
 }
 
-/** Starts the server and resolves with `{ url, stop }` once it logs its address. */
+/**
+ * Starts the server and resolves with `{ url, stop }` once it logs its address. PORT=0 in `env`
+ * lets the system pick a free port, so the address is read from the server's first log line.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {Promise<{ url: string, stop: () => boolean }>}
+ */
 function startServer(env) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['src/server/index.js'], {
@@ -89,6 +99,14 @@ async function typeSlowly(rec, page, selector, text) {
   }
 }
 
+/**
+ * The scripted tour: sign in, open the first client and its answers and fixes tabs, ask Xo for a draft, fill its blanks and approve it, then open the
+ * progress report. Every wait goes through `rec.hold`, so the pauses show up as frames.
+ * @param {import('puppeteer-core').Page} page
+ * @param {string} url Server address without a trailing slash.
+ * @param {ReturnType<typeof createRecorder>} rec
+ * @returns {Promise<void>}
+ */
 async function walkthrough(page, url, rec) {
   await page.goto(`${url}/login`, { waitUntil: 'networkidle0' });
   await rec.hold(1200);
