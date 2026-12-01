@@ -132,3 +132,12 @@ Replies are scripted (`src/server/services/xo/replies.js`): a message is matched
 - Brand, logo and time zone are columns on `workspaces`. The logo is stored in the database and served with a policy that blocks scripts; its bytes are checked against the declared type and an SVG that carries script is refused (`services/workspace-service.js`). Owners change these; `requireOwner` in `http/session.js` is the guard.
 - `clients.deletion_requested_at` and `deletion_execute_after` hold a pending client deletion. `services/lifecycle-service.js` deletes due clients at start-up and hourly, and the foreign keys remove everything under the client.
 - Xaeo saves no website observations, so comparing them (`verify`) is refused for every fix and `canVerify` is always false.
+
+## Reports, team and administrators
+
+`005_reports_team.sql` adds `reports` and `invitations`, each with a `workspace_id`, and the workspace deletion columns.
+
+- A report is saved the first time it is printed, after the person confirmed they reviewed it. It points at the scan it was built from and stores the two toolbar options, so reopening it rebuilds the same numbers even after a newer scan (`services/report-service.js`). The page under `/report` shows the agency's brand and never Xo or Xaeo branding; the PDF is the browser's print dialog, so there is no PDF route.
+- Invitations record an owner's offer of a role to an email address; a workspace holds at most one open offer per address. Only owners invite, cancel invitations or remove members (`requireOwner`), and `services/team-service.js` refuses to remove the last owner, because nobody could manage the workspace afterwards.
+- Deleting a whole workspace waits seven days like deleting a client; `services/lifecycle-service.js` removes the workspaces past their date at start-up and hourly, with the accounts that belonged to nothing else.
+- Administrator routes under `/api/admin` sit behind `requireAdmin` and answer 403 to everyone else. `services/admin-service.js` reads across workspaces but returns only who is in each one and how much it holds, never a client's data.
