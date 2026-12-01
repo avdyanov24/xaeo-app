@@ -110,6 +110,13 @@ describe('auth service', () => {
     assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0);
   });
 
+  it('a session is still valid up to the last millisecond before it expires', async () => {
+    const { token } = await auth.signup(ALEX);
+    clock.now += 59_999;
+    assert.ok(auth.getSession(token));
+    assert.equal(db.prepare('SELECT count(*) AS n FROM sessions').get().n, 1);
+  });
+
   it('a session stops working when the membership is removed', async () => {
     const { token, session } = await auth.signup(ALEX);
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(session.user.id);
