@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
+First release of the agency web app and the server behind it, with the seeded sample data (Brightline Digital and its example client Northside Plumbing).
+
 ### Added
 
 - `npm run docs:walkthrough`, which records a scripted walk through the app (login, clients, Northside Plumbing, answers, fixes, a Xo draft approved, the report) and assembles it with ffmpeg into `docs/media/walkthrough.gif` and `walkthrough.mp4`, and the GIF under the README tagline.
