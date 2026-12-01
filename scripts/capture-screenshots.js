@@ -19,7 +19,12 @@ if (!chromePath) {
 const user = { email: 'user@brightline.test', password: 'brightline-user-1' };
 const admin = { email: 'admin@brightline.test', password: 'brightline-admin-1' };
 
-/** Runs `node <args>` in the project folder and resolves when it exits with 0. */
+/**
+ * Runs `node <args>` in the project folder and resolves when it exits with 0.
+ * @param {string[]} args
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {Promise<void>}
+ */
 function runNode(args, env) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { cwd: root, env, stdio: 'inherit' });
@@ -30,7 +35,12 @@ function runNode(args, env) {
   });
 }
 
-/** Starts the server and resolves with `{ url, stop }` once it logs its address. */
+/**
+ * Starts the server and resolves with `{ url, stop }` once it logs its address. PORT=0 in `env`
+ * lets the system pick a free port, so the address is read from the server's first log line.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {Promise<{ url: string, stop: () => boolean }>}
+ */
 function startServer(env) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, ['src/server/index.js'], {
@@ -51,6 +61,13 @@ function startServer(env) {
   });
 }
 
+/**
+ * Signs in through the login form, the way a person does, and waits for the redirect to finish.
+ * @param {import('puppeteer-core').Page} page
+ * @param {string} url Server address without a trailing slash.
+ * @param {{ email: string, password: string }} account A seeded test account.
+ * @returns {Promise<void>}
+ */
 async function signIn(page, url, account) {
   await page.goto(`${url}/login`, { waitUntil: 'networkidle0' });
   await page.type('#email', account.email);
