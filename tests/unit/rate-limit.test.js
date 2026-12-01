@@ -25,6 +25,15 @@ describe('failure limiter', () => {
     assert.equal(limiter.retryAfterSeconds('other'), 0);
   });
 
+  it('rounds a partial second up so a client never retries too early', () => {
+    const { clock, limiter } = setup();
+    for (let i = 0; i < 3; i += 1) limiter.recordFailure('k');
+    clock.now = 59_999;
+    assert.equal(limiter.retryAfterSeconds('k'), 1);
+    clock.now = 1;
+    assert.equal(limiter.retryAfterSeconds('k'), 60);
+  });
+
   it('does not block below the limit and counts each key separately', () => {
     const { limiter } = setup();
     limiter.recordFailure('a');
