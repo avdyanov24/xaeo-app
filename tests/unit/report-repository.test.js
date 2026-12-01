@@ -42,6 +42,30 @@ describe('report repository', () => {
     assert.equal(report.createdBy, null);
   });
 
+  it('keeps the estimates option and who saved the report', () => {
+    const userId = Number(
+      db
+        .prepare("INSERT INTO users (email, name, password_hash) VALUES ('a@one.test', 'A', 'x')")
+        .run().lastInsertRowid,
+    );
+    const id = reports.insertReport(db, {
+      workspaceId: ws,
+      clientId,
+      scanId,
+      type: 'progress',
+      includeEstimates: true,
+      createdBy: userId,
+    });
+    const report = reports.findReport(db, ws, id);
+    assert.equal(report.includeAnswers, false);
+    assert.equal(report.includeEstimates, true);
+    assert.equal(report.createdBy, userId);
+  });
+
+  it('finds nothing for an id that was never saved', () => {
+    assert.equal(reports.findReport(db, ws, 999), undefined);
+  });
+
   it("lists a client's reports newest first", () => {
     const first = reports.insertReport(db, { workspaceId: ws, clientId, scanId, type: 'fix' });
     const second = reports.insertReport(db, {

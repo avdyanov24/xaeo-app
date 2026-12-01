@@ -69,6 +69,33 @@ describe('fix CSV export', () => {
     assert.equal(service.csv(ws, clientId).filename, 'Odd nameX yz fixes.csv');
   });
 
+  it('names the file "Client fixes.csv" when nothing in the client name is safe to keep', () => {
+    db.prepare("UPDATE clients SET name = '***' WHERE id = ?").run(clientId);
+    assert.equal(service.csv(ws, clientId).filename, 'Client fixes.csv');
+  });
+
+  it('writes "Won’t do" for a set-aside fix and an engine id it does not know as the id itself', () => {
+    const id = fixes.insertFix(db, {
+      workspaceId: ws,
+      clientId,
+      title: 'Set aside',
+      type: 'copy',
+      impact: 'Low',
+      evidence: 'Weak',
+      url: 'https://northsideplumbing.co.uk/',
+      engines: ['chatgpt', 'future-engine'],
+      why: 'Why',
+      code: 'Code',
+      lang: 'text',
+      verify: 'Verify',
+    });
+    fixes.setStatus(db, ws, id, { status: 'wont', doneAt: null });
+    const last = exported().at(-1);
+    assert.equal(last[5], 'On-page copy');
+    assert.equal(last[6], 'ChatGPT, future-engine');
+    assert.equal(last[9], 'Won’t do');
+  });
+
   it('defuses a title that a spreadsheet would run as a formula', () => {
     fixes.insertFix(db, {
       workspaceId: ws,
