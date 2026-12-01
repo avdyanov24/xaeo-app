@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- A stored password hash with unusable scrypt parameters (an `N` that is not a power of two, or one large enough to exhaust memory) now fails the password check instead of throwing during sign-in.
+
 ## [1.0.0] - 2026-12-01
 
 First release of the agency web app and the server behind it, with the seeded sample data (Brightline Digital and its example client Northside Plumbing).
