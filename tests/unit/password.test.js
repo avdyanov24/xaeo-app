@@ -35,6 +35,13 @@ describe('password hashing', () => {
     }
   });
 
+  it('rejects a hash whose key is the wrong length instead of comparing it', async () => {
+    const hash = await hashPassword('pw', { N: 1024, r: 8, p: 1 });
+    const parts = hash.split('$');
+    parts[5] = parts[5].slice(0, -4);
+    assert.equal(await verifyPassword('pw', parts.join('$')), false);
+  });
+
   it('flags hashes made with weaker parameters for rehashing', async () => {
     const weak = await hashPassword('pw', { N: 1024, r: 8, p: 1 });
     assert.equal(await verifyPassword('pw', weak), true);
