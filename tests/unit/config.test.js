@@ -60,6 +60,10 @@ describe('loadConfig', () => {
     assert.throws(() => loadConfig({ SESSION_TTL_DAYS: 'soon' }), /SESSION_TTL_DAYS/);
   });
 
+  it('listens on the HOST it is given', () => {
+    assert.equal(loadConfig({ HOST: '0.0.0.0' }).host, '0.0.0.0');
+  });
+
   it('accepts the shortest and longest session lifetime', () => {
     assert.equal(loadConfig({ SESSION_TTL_DAYS: '1' }).sessionTtlMs, 24 * 60 * 60 * 1000);
     assert.equal(loadConfig({ SESSION_TTL_DAYS: '90' }).sessionTtlMs, 90 * 24 * 60 * 60 * 1000);
