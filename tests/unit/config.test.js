@@ -44,6 +44,15 @@ describe('loadConfig', () => {
     );
   });
 
+  it('accepts the lowest and highest port and rejects values outside them', () => {
+    assert.equal(loadConfig({ PORT: '0' }).port, 0);
+    assert.equal(loadConfig({ PORT: '65535' }).port, 65535);
+    assert.throws(() => loadConfig({ PORT: '65536' }), /PORT/);
+    assert.throws(() => loadConfig({ PORT: '-1' }), /PORT/);
+    assert.throws(() => loadConfig({ PORT: '80.5' }), /PORT/);
+    assert.throws(() => loadConfig({ PORT: '3000abc' }), /PORT/);
+  });
+
   it('rejects an out-of-range SESSION_TTL_DAYS', () => {
     assert.throws(() => loadConfig({ SESSION_TTL_DAYS: '0' }), /SESSION_TTL_DAYS/);
     assert.throws(() => loadConfig({ SESSION_TTL_DAYS: '1.5' }), /SESSION_TTL_DAYS/);
