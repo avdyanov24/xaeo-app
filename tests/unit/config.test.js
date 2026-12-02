@@ -56,5 +56,12 @@ describe('loadConfig', () => {
   it('rejects an out-of-range SESSION_TTL_DAYS', () => {
     assert.throws(() => loadConfig({ SESSION_TTL_DAYS: '0' }), /SESSION_TTL_DAYS/);
     assert.throws(() => loadConfig({ SESSION_TTL_DAYS: '1.5' }), /SESSION_TTL_DAYS/);
+    assert.throws(() => loadConfig({ SESSION_TTL_DAYS: '91' }), /SESSION_TTL_DAYS/);
+    assert.throws(() => loadConfig({ SESSION_TTL_DAYS: 'soon' }), /SESSION_TTL_DAYS/);
+  });
+
+  it('accepts the shortest and longest session lifetime', () => {
+    assert.equal(loadConfig({ SESSION_TTL_DAYS: '1' }).sessionTtlMs, 24 * 60 * 60 * 1000);
+    assert.equal(loadConfig({ SESSION_TTL_DAYS: '90' }).sessionTtlMs, 90 * 24 * 60 * 60 * 1000);
   });
 });
