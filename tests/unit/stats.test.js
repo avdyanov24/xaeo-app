@@ -30,6 +30,24 @@ describe('weekStart', () => {
     const sunday = Date.parse('2026-11-29T23:59:59Z');
     assert.equal(new Date(weekStart(sunday)).toISOString(), '2026-11-23T00:00:00.000Z');
   });
+
+  it('steps back into the previous month and year when the week began there', () => {
+    // Wednesday 2 December 2026 belongs to the week of Monday 30 November.
+    assert.equal(
+      new Date(weekStart(Date.parse('2026-12-02T08:00:00Z'))).toISOString(),
+      '2026-11-30T00:00:00.000Z',
+    );
+    // Friday 1 January 2027 belongs to the week of Monday 28 December 2026.
+    assert.equal(
+      new Date(weekStart(Date.parse('2027-01-01T08:00:00Z'))).toISOString(),
+      '2026-12-28T00:00:00.000Z',
+    );
+  });
+
+  it('counts the instant before Monday 00:00 UTC in the old week', () => {
+    const justBefore = Date.parse('2026-11-22T23:59:59.999Z');
+    assert.equal(new Date(weekStart(justBefore)).toISOString(), '2026-11-16T00:00:00.000Z');
+  });
 });
 
 describe('buildStats', () => {

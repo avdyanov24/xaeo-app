@@ -321,7 +321,7 @@ The agency-wide numbers above the clients list, counted from each active client'
 }
 ```
 
-`previous` is the same totals for the scan before each client's latest, and only when every client has one; otherwise `null`. `weeks` runs from the week of the first scan (at most the last 8 weeks, Monday starts, UTC) to the current week, each week adding up every client's latest scan to that point; it is a description, not a controlled comparison. `nextRescan` is the soonest weekly rescan and `nextRescanCount` how many clients fall on that day. `doneFixes`, `openFixes` and `fixesDone` stay `0` until fixes exist.
+`previous` is the same totals for the scan before each client's latest, and only when every client has one; otherwise `null`. `weeks` runs from the week of the first scan (at most the last 8 weeks, Monday starts, UTC) to the current week, each week adding up every client's latest scan to that point; it is a description, not a controlled comparison. `nextRescan` is the soonest weekly rescan and `nextRescanCount` how many clients fall on that day. `doneFixes`, `openFixes` and `fixesDone` stay `0`: only the example client has fixes, and these totals leave the example client out.
 
 ### `GET /api/app/engines` (signed in)
 
