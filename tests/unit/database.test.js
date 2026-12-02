@@ -186,6 +186,25 @@ describe('database', () => {
     );
   });
 
+  it('keeps earlier migrations when a later one fails and does not run the rest', () => {
+    const db = openDatabase(':memory:');
+    assert.throws(() =>
+      runMigrations(db, [
+        { version: 903, name: '903_ok.sql', sql: 'CREATE TABLE kept (a TEXT) STRICT;' },
+        { version: 904, name: '904_bad.sql', sql: 'SELECT nope FROM missing;' },
+        { version: 905, name: '905_after.sql', sql: 'CREATE TABLE skipped (a TEXT) STRICT;' },
+      ]),
+    );
+    const tables = tableNames(db);
+    assert.ok(tables.includes('kept'));
+    assert.ok(!tables.includes('skipped'));
+    const recorded = db
+      .prepare('SELECT version FROM schema_migrations WHERE version >= 903 ORDER BY version')
+      .all()
+      .map((row) => row.version);
+    assert.deepEqual(recorded, [903]);
+  });
+
   it('creates the folder for a database file and enforces foreign keys on it', () => {
     const dir = mkdtempSync(join(tmpdir(), 'xaeo-db-'));
     const db = openDatabase(join(dir, 'nested', 'xaeo.db'));
