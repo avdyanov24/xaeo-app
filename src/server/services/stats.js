@@ -64,7 +64,8 @@ export function buildStats(rows, now) {
     ok: sum(latest, 'ok'),
     mentioned: sum(latest, 'mentioned'),
     cited: sum(latest, 'cited'),
-    // Fixes arrive with the fixes area; until then there is nothing to count.
+    // Only the example client has fixes, and these totals leave the example client out, so there
+    // is nothing to count. Keep the fields: the clients list reads them.
     doneFixes: 0,
     openFixes: 0,
   };
