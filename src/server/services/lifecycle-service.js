@@ -12,6 +12,15 @@ export const GRACE_PERIOD_MS = 7 * 24 * 60 * 60 * 1000;
  * @param {{ db: import('node:sqlite').DatabaseSync, now?: () => number }} deps
  */
 export function createLifecycleService({ db, now = Date.now }) {
+  /** Reads the clock once, so the two dates are always exactly one grace period apart. */
+  const newSchedule = () => {
+    const requested = now();
+    return {
+      requestedAt: new Date(requested).toISOString(),
+      executeAfter: new Date(requested + GRACE_PERIOD_MS).toISOString(),
+    };
+  };
+
   const deletionOf = (workspaceId, clientId) => {
     const found = clients.findDeletion(db, workspaceId, clientId);
     if (!found) throw notFound('Client not found.');
@@ -34,10 +43,7 @@ export function createLifecycleService({ db, now = Date.now }) {
       if (existing) return { deletion: existing };
       if (!clients.findClient(db, workspaceId, clientId).archivedAt)
         throw conflict('Archive the client before asking to delete it.');
-      const deletion = {
-        requestedAt: new Date(now()).toISOString(),
-        executeAfter: new Date(now() + GRACE_PERIOD_MS).toISOString(),
-      };
+      const deletion = newSchedule();
       clients.setDeletion(db, workspaceId, clientId, deletion);
       return { deletion };
     },
@@ -61,10 +67,7 @@ export function createLifecycleService({ db, now = Date.now }) {
     requestWorkspaceDeletion(workspaceId) {
       const existing = workspaces.findDeletion(db, workspaceId);
       if (existing) return { deletion: existing };
-      const deletion = {
-        requestedAt: new Date(now()).toISOString(),
-        executeAfter: new Date(now() + GRACE_PERIOD_MS).toISOString(),
-      };
+      const deletion = newSchedule();
       workspaces.setDeletion(db, workspaceId, deletion);
       return { deletion };
     },
