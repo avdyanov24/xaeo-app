@@ -63,6 +63,15 @@ describe('auth service', () => {
     assert.equal(auth.getSession(token).user.id, session.user.id);
   });
 
+  it('login finds the account whatever letter case the email is typed in', async () => {
+    const { session } = await auth.signup(ALEX);
+    const login = await auth.login({
+      email: 'ALEX@Brightline.Example',
+      password: ALEX.password,
+    });
+    assert.equal(login.session.user.id, session.user.id);
+  });
+
   it('login gives the same error for a wrong password and an unknown email', async () => {
     await auth.signup(ALEX);
     const expected = { status: 401, message: 'Email or password is incorrect.' };
