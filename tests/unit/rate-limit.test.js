@@ -50,6 +50,16 @@ describe('failure limiter', () => {
     assert.equal(limiter.retryAfterSeconds('k'), 0);
   });
 
+  it('does not push the end of the window out when a blocked key keeps failing', () => {
+    const { clock, limiter } = setup();
+    for (let i = 0; i < 3; i += 1) limiter.recordFailure('k');
+    clock.now = 30_000;
+    limiter.recordFailure('k');
+    assert.equal(limiter.retryAfterSeconds('k'), 30);
+    clock.now = 60_000;
+    assert.equal(limiter.retryAfterSeconds('k'), 0);
+  });
+
   it('reset clears the count', () => {
     const { limiter } = setup();
     for (let i = 0; i < 3; i += 1) limiter.recordFailure('k');
