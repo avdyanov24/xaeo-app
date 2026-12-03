@@ -35,6 +35,24 @@ describe('readJson', () => {
     );
   });
 
+  it('accepts the content type in any letter case and with a charset', async () => {
+    const req = fakeRequest('{"ok":true}', { 'content-type': 'Application/JSON; charset=utf-8' });
+    assert.deepEqual(await readJson(req), { ok: true });
+  });
+
+  it('rejects a body sent with no content type with 415', async () => {
+    await assert.rejects(readJson(fakeRequest('{"ok":true}', {})), (e) => e.status === 415);
+  });
+
+  it('accepts a body of exactly the limit', async () => {
+    const text = '"abcd"';
+    assert.equal(await readJson(fakeRequest(text), { limit: text.length }), 'abcd');
+    await assert.rejects(
+      readJson(fakeRequest(text), { limit: text.length - 1 }),
+      (e) => e.status === 413,
+    );
+  });
+
   it('rejects bodies over the limit with 413, by header or by streamed size', async () => {
     await assert.rejects(
       readJson(fakeRequest('{}', { 'content-type': 'application/json', 'content-length': '999' }), {
