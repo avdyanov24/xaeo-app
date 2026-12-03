@@ -45,6 +45,15 @@ describe('workspace export', () => {
     }
   });
 
+  it('stamps the export with the current time when no time is given', () => {
+    const db = openDatabase(':memory:');
+    const id = workspaces.insertWorkspace(db, 'Mine');
+    const before = Date.now();
+    const { exportedAt } = exportWorkspace(db, id);
+    const after = Date.now();
+    assert.ok(Date.parse(exportedAt) >= before && Date.parse(exportedAt) <= after);
+  });
+
   it('exports an empty workspace as empty lists', () => {
     const db = openDatabase(':memory:');
     const id = workspaces.insertWorkspace(db, 'Empty');
