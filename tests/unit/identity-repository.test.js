@@ -85,9 +85,77 @@ describe('session repository', () => {
     assert.ok(sessions.findSession(db, 'live'));
   });
 
+  it('revokes every other session of a user and keeps the one named', () => {
+    const other = users.insertUser(db, {
+      email: 'member@brightline.test',
+      name: 'Member',
+      passwordHash: 'hash',
+    });
+    workspaces.insertMembership(db, { workspaceId, userId: other, role: 'member' });
+    open('keep');
+    open('phone');
+    open('laptop');
+    sessions.insertSession(db, {
+      tokenHash: 'colleague',
+      userId: other,
+      workspaceId,
+      expiresAt: '2099-01-01T00:00:00.000Z',
+    });
+
+    assert.equal(sessions.deleteOtherSessions(db, userId, 'keep'), 2);
+    assert.ok(sessions.findSession(db, 'keep'));
+    assert.equal(sessions.findSession(db, 'phone'), undefined);
+    assert.equal(sessions.findSession(db, 'laptop'), undefined);
+    assert.ok(sessions.findSession(db, 'colleague'), "another user's session is left alone");
+    assert.equal(sessions.deleteOtherSessions(db, userId, 'keep'), 0);
+  });
+
   it('stops working when the user leaves the workspace', () => {
     open('abc');
     db.prepare('DELETE FROM memberships WHERE user_id = ?').run(userId);
     assert.equal(sessions.findSession(db, 'abc'), undefined);
+  });
+});
+
+describe('workspace repository', () => {
+  it('lands a user in the workspace they joined first', () => {
+    const second = workspaces.insertWorkspace(db, 'Second Agency');
+    db.prepare('UPDATE memberships SET created_at = ? WHERE workspace_id = ? AND user_id = ?').run(
+      '2026-01-01T00:00:00.000Z',
+      workspaceId,
+      userId,
+    );
+    workspaces.insertMembership(db, { workspaceId: second, userId, role: 'member' });
+    db.prepare('UPDATE memberships SET created_at = ? WHERE workspace_id = ? AND user_id = ?').run(
+      '2026-02-01T00:00:00.000Z',
+      second,
+      userId,
+    );
+
+    const membership = workspaces.findDefaultMembership(db, userId);
+    assert.equal(membership.workspaceId, workspaceId);
+    assert.equal(membership.role, 'owner');
+  });
+
+  it('finds no default membership for a user who belongs to no workspace', () => {
+    const loner = users.insertUser(db, {
+      email: 'loner@brightline.test',
+      name: 'Loner',
+      passwordHash: 'hash',
+    });
+    assert.equal(workspaces.findDefaultMembership(db, loner), undefined);
+  });
+
+  it('adds a user to a workspace only once', () => {
+    assert.throws(() => workspaces.insertMembership(db, { workspaceId, userId, role: 'member' }));
+  });
+
+  it('finds the oldest workspace with an exact name', () => {
+    workspaces.insertWorkspace(db, 'Brightline Digital');
+    assert.deepEqual(workspaces.findWorkspaceByName(db, 'Brightline Digital'), {
+      id: workspaceId,
+      name: 'Brightline Digital',
+    });
+    assert.equal(workspaces.findWorkspaceByName(db, 'Nobody Ltd'), undefined);
   });
 });
