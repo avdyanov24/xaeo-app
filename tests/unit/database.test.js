@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { openDatabase, transaction } from '../../src/server/db/database.js';
-import { runMigrations } from '../../src/server/db/migrate.js';
+import { loadMigrations, runMigrations } from '../../src/server/db/migrate.js';
 
 const tableNames = (db) =>
   db
@@ -157,6 +157,18 @@ describe('database', () => {
   it('does not re-run migrations that are already recorded', () => {
     const db = openDatabase(':memory:');
     assert.deepEqual(runMigrations(db), []);
+  });
+
+  it('records every shipped migration with its name and an applied time', () => {
+    const db = openDatabase(':memory:');
+    const rows = db
+      .prepare('SELECT version, name, applied_at FROM schema_migrations ORDER BY version')
+      .all();
+    assert.deepEqual(
+      rows.map(({ version, name }) => ({ version, name })),
+      loadMigrations().map(({ version, name }) => ({ version, name })),
+    );
+    for (const row of rows) assert.match(row.applied_at, /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/, row.name);
   });
 
   it('applies new migrations in version order', () => {
