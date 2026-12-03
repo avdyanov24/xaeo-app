@@ -73,6 +73,21 @@ describe('report service', () => {
     assert.equal(report.source.comparisonAvailability.comparable, false);
   });
 
+  it('leaves the grid cell empty and counts the answer as failed when an engine did not answer', () => {
+    const [{ id: scanId }] = scans.listScans(db, ws, clientId);
+    const [first] = answers.listAnswers(db, ws, scanId);
+    db.prepare("UPDATE answers SET status = 'failed' WHERE id = ?").run(first.id);
+    const report = service.preview(ws, clientId);
+    const row = report.grid.find((item) => item.question === first.questionText);
+    const column = report.engineNames.indexOf(
+      report.engines.find((e) => e.id === first.engine).name,
+    );
+    assert.equal(row.cells[column], null);
+    assert.equal(report.coverage.ok, 9);
+    assert.equal(report.coverage.failed, 1);
+    assert.equal(report.summary.ok, 9);
+  });
+
   it('adds the progress block from the second finished scan', () => {
     rescan(T0 + 7 * 24 * 60 * 60 * 1000);
     const { progress, source } = service.preview(ws, clientId);

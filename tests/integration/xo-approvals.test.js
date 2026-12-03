@@ -146,6 +146,19 @@ describe('xo approvals routes', () => {
     );
   });
 
+  it('refuses code and filled-in values over their size limits and names the field', async (t) => {
+    const { call, card } = await setup(t);
+    const edit = (json) =>
+      call('POST', `/api/app/xo/artifacts/${card.artifact.artifactId}/edit`, json);
+    const tooMuchCode = await edit({ version: 1, code: 'x'.repeat(50_001) });
+    assert.equal(tooMuchCode.status, 422);
+    assert.equal(tooMuchCode.json.error.issues[0].field, 'code');
+    const tooLongValue = await edit({ version: 1, fill: { FILL_IN_X: 'y'.repeat(501) } });
+    assert.equal(tooLongValue.status, 422);
+    assert.equal(tooLongValue.json.error.issues[0].field, 'fill');
+    assert.equal((await edit({ version: 1, fill: 'FILL_IN_X=y' })).status, 422);
+  });
+
   it('lets a member edit but not decide', async (t) => {
     const { call, db, card, fill } = await setup(t);
     const edited = (await fill(1)).json.card.artifact;
