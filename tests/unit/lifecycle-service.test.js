@@ -48,6 +48,17 @@ describe('client deletion', () => {
     assert.deepEqual(lifecycle.get(ws, clientId), { deletion });
   });
 
+  it('keeps the two dates exactly one grace period apart even when the clock moves between reads', () => {
+    archive();
+    let reads = 0;
+    const ticking = createLifecycleService({ db, now: () => T0 + reads++ });
+    const { deletion } = ticking.requestDeletion(ws, clientId);
+    assert.equal(
+      Date.parse(deletion.executeAfter) - Date.parse(deletion.requestedAt),
+      GRACE_PERIOD_MS,
+    );
+  });
+
   it('cancels a pending deletion, and cancelling twice is harmless', () => {
     archive();
     lifecycle.requestDeletion(ws, clientId);
