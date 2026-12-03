@@ -75,6 +75,27 @@ describe('xo cards: artifact card', () => {
     assert.equal(done.artifact.approveBlockedBy, null);
   });
 
+  it('leaves the approval fields empty when the draft has no approval yet', () => {
+    const card = artifactCard({
+      artifact: ARTIFACT,
+      approval: null,
+      client: CLIENT,
+      canDecide: true,
+    });
+    assert.equal(card.artifact.approvalId, null);
+    assert.equal(card.artifact.contentHash, null);
+  });
+
+  it('keeps a card id it is given instead of building one from the draft', () => {
+    const card = artifactCard({
+      artifact: ARTIFACT,
+      client: CLIENT,
+      canDecide: true,
+      cardId: 'card-12',
+    });
+    assert.equal(card.cardId, 'card-12');
+  });
+
   it('gives an approved draft a download path', () => {
     assert.equal(
       build({ ...ARTIFACT, state: 'approved' }).artifact.downloadPath,
