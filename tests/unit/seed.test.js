@@ -77,6 +77,20 @@ describe('npm run db:seed', () => {
     }
   });
 
+  it('says each step is already present when it runs a second time', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'xaeo-seed-'));
+    try {
+      const env = { NODE_ENV: 'development', DATABASE_PATH: join(dir, 'seed.db') };
+      assert.equal(run(env).status, 0);
+      const again = run(env);
+      assert.equal(again.status, 0, again.stderr);
+      assert.match(again.stdout, /accounts: already present/);
+      assert.match(again.stdout, /northside: already present/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('refuses to run in production', () => {
     const result = run({ NODE_ENV: 'production', DATABASE_PATH: ':memory:' });
     assert.equal(result.status, 1);
