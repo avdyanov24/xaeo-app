@@ -63,6 +63,18 @@ describe('app start-up', () => {
     assert.equal(clients.findClient(db, ws, clientId), undefined);
   });
 
+  it('deletes a workspace whose grace period has ended and logs how many', () => {
+    const other = workspaces.insertWorkspace(db, 'Closed Agency');
+    workspaces.setDeletion(db, other, {
+      requestedAt: '2026-11-20T09:00:00.000Z',
+      executeAfter: '2026-11-27T09:00:00.000Z',
+    });
+    start();
+    assert.deepEqual(lines, [['workspaces_deleted', { count: 1 }]]);
+    assert.equal(workspaces.findDeletion(db, other), null);
+    assert.ok(clients.findClient(db, ws, clientId), 'the other workspace keeps its client');
+  });
+
   it('keeps a client whose grace period is still running', () => {
     clients.setDeletion(db, ws, clientId, {
       requestedAt: '2026-11-29T09:00:00.000Z',
