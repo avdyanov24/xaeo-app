@@ -141,6 +141,13 @@ describe('the agency logo', () => {
     assert.equal((await call('POST', '/api/app/brand/logo/delete')).status, 200);
   });
 
+  it('refuses a logo sent without a content type and keeps none', async (t) => {
+    const { call } = await setup(t);
+    const res = await call('POST', '/api/app/brand/logo', { body: PNG });
+    assert.equal(res.status, 415);
+    assert.equal((await call('GET', '/api/app/brand/logo')).status, 404);
+  });
+
   it('refuses a file over 300 KB with 413', async (t) => {
     const { call } = await setup(t);
     const big = Buffer.concat([PNG, Buffer.alloc(300 * 1024)]);

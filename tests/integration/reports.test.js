@@ -53,6 +53,20 @@ describe('report routes', () => {
     assert.deepEqual(list.json, { reports: [] });
   });
 
+  it('refuses an unknown type on the readiness check', async (t) => {
+    const { call, sample } = await setup(t);
+    const check = await call('GET', `/api/app/clients/${sample}/reports?check=1&type=bogus`);
+    assert.equal(check.status, 422);
+    assert.equal(check.json.error.issues[0].field, 'type');
+  });
+
+  it('defaults the preview to the fix report when no type is given', async (t) => {
+    const { call, sample } = await setup(t);
+    const preview = await call('GET', `/api/app/clients/${sample}/report`);
+    assert.equal(preview.status, 200);
+    assert.equal(preview.json.fixes.length, 4);
+  });
+
   it('saves a reviewed report, lists it on the client and reopens it', async (t) => {
     const { call, sample } = await setup(t);
     const scanId = (await call('GET', `/api/app/clients/${sample}/report`)).json.source.scanId;
