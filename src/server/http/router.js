@@ -1,5 +1,15 @@
 import { methodNotAllowed } from '../lib/errors.js';
 
+/** Decoded `:name` values from a regex match, or null when a segment is not valid percent-encoding. */
+function decodeParams(keys, found) {
+  try {
+    return Object.fromEntries(keys.map((key, i) => [key, decodeURIComponent(found[i + 1])]));
+  } catch (error) {
+    if (error instanceof URIError) return null;
+    throw error;
+  }
+}
+
 /**
  * Tiny method + path router. Patterns use `:name` segments, for example `/api/clients/:id`.
  * Handlers receive `(ctx)` where `ctx.params` holds the decoded segment values.
@@ -29,12 +39,13 @@ export function createRouter() {
     for (const route of routes) {
       const found = route.regex.exec(pathname);
       if (!found) continue;
+      const params = decodeParams(route.keys, found);
+      // A segment that is not valid percent-encoding names nothing, so the route does not match.
+      if (!params) continue;
       if (route.method !== method && !(method === 'HEAD' && route.method === 'GET')) {
         allowed.push(route.method);
         continue;
       }
-      const params = {};
-      route.keys.forEach((key, i) => (params[key] = decodeURIComponent(found[i + 1])));
       return { handler: route.handler, params };
     }
     if (allowed.length) throw methodNotAllowed([...new Set(allowed)]);
