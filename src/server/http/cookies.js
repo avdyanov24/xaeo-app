@@ -11,7 +11,7 @@ export function parseCookies(header) {
     const index = pair.indexOf('=');
     if (index < 1) continue;
     const name = pair.slice(0, index).trim();
-    if (name in cookies) continue;
+    if (Object.hasOwn(cookies, name)) continue;
     let value = pair.slice(index + 1).trim();
     if (value.startsWith('"') && value.endsWith('"')) value = value.slice(1, -1);
     try {

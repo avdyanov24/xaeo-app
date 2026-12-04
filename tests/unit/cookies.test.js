@@ -25,6 +25,13 @@ describe('cookies', () => {
     assert.deepEqual(parseCookies('token=abc==; other=1'), { token: 'abc==', other: '1' });
   });
 
+  it('keeps a cookie whose name is also an Object property', () => {
+    assert.deepEqual(parseCookies('toString=1; constructor=2'), {
+      toString: '1',
+      constructor: '2',
+    });
+  });
+
   it('serialises with safe defaults', () => {
     assert.equal(serializeCookie('s', 'a b'), 's=a%20b; Path=/; HttpOnly; SameSite=Lax');
   });
