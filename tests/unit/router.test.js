@@ -23,6 +23,11 @@ describe('createRouter', () => {
     assert.deepEqual(router.match('GET', '/api/clients/a%20b/').params, { id: 'a b' });
   });
 
+  it('does not match a parameter that is not valid percent-encoding', () => {
+    assert.equal(router.match('GET', '/api/clients/%E0%A4%A'), null);
+    assert.equal(router.match('GET', '/api/clients/100%'), null);
+  });
+
   it('serves HEAD with the GET handler', () => {
     assert.equal(router.match('HEAD', '/api/clients').handler, list);
   });

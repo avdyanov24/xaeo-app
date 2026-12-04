@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - A stored password hash with unusable scrypt parameters (an `N` that is not a power of two, or one large enough to exhaust memory) now fails the password check instead of throwing during sign-in.
+- A request path with a broken percent-encoding in an `:id` segment (for example `/api/app/clients/%E0%A4%A`) now answers 404 like any other unknown path instead of 500.
 
 ## [1.0.0] - 2026-12-01
 
